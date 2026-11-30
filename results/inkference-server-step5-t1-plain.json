@@ -1,0 +1,270 @@
+{
+  "label": "inkference-server-step5-t1-plain",
+  "prefill": {
+    "p512": {
+      "prompt_tokens": 523,
+      "prefill_tps": 412.01759651646773,
+      "ttft_s": 1.266936854517553,
+      "runs": [
+        {
+          "prompt_tokens": 523,
+          "prefill_s": 1.2696757500525564,
+          "gen_tokens": 16,
+          "decode_s": 0.7553316669072956,
+          "wall_s": 2.0265138149261475,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "**Code Summary:**\n\nThis code is the auto-generated/modular"
+        },
+        {
+          "prompt_tokens": 521,
+          "prefill_s": 1.2641979589825496,
+          "gen_tokens": 16,
+          "decode_s": 0.7565579160582274,
+          "wall_s": 2.022174119949341,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "This code is an auto-generated Python module for a machine learning model architecture named"
+        }
+      ]
+    },
+    "p2k": {
+      "prompt_tokens": 2144,
+      "prefill_tps": 450.79835692842425,
+      "ttft_s": 4.7615597290568985,
+      "runs": [
+        {
+          "prompt_tokens": 2144,
+          "prefill_s": 4.752262375084683,
+          "gen_tokens": 16,
+          "decode_s": 0.7751965000061318,
+          "wall_s": 5.530174255371094,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "This code implements the core components for an **Inkling2Loop** model,"
+        },
+        {
+          "prompt_tokens": 2149,
+          "prefill_s": 4.770857083029114,
+          "gen_tokens": 16,
+          "decode_s": 0.7706219999818131,
+          "wall_s": 5.544641017913818,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "The code defines the structural components and forward logic for `Inkling2Loop`"
+        }
+      ]
+    },
+    "p8k": {
+      "prompt_tokens": 8821,
+      "prefill_tps": 449.03560094054205,
+      "ttft_s": 19.64209756301716,
+      "runs": [
+        {
+          "prompt_tokens": 8821,
+          "prefill_s": 19.650183208985254,
+          "gen_tokens": 16,
+          "decode_s": 0.7909717910224572,
+          "wall_s": 20.448627948760986,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "This file is an automatically generated implementation of the `Inkling2Loop` model"
+        },
+        {
+          "prompt_tokens": 8819,
+          "prefill_s": 19.634011917049065,
+          "gen_tokens": 16,
+          "decode_s": 0.79039737500716,
+          "wall_s": 20.43222188949585,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "The provided code implements the core components of an \"Inkling2Loop\" transformer"
+        }
+      ]
+    }
+  },
+  "decode": {
+    "fib": {
+      "decode_tps": 20.42835369355812,
+      "gen_tokens": 256,
+      "acceptance": null,
+      "runs": [
+        {
+          "prompt_tokens": 37,
+          "prefill_s": 0.2714006669120863,
+          "gen_tokens": 256,
+          "decode_s": 12.630626792088151,
+          "wall_s": 12.903211116790771,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "Below is a straightforward implementation using an iterative approach, since it avoids recursion-depth limits and is efficient for large `n`.\n\n```python\ndef fibonacci(n):\n    \"\"\"\n    Return the n-th Fibonacci number.\n\n    Fibonacci sequence convention: F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2).\n\n    Parameters:\n        n (int): Non-negative index.\n\n    Returns:\n        int: The n-th Fibonacci number.\n\n    Raises:\n        ValueError: If n is negative.\n        TypeError: If n is not an integer.\n    \"\"\"\n    if not isinstance(n, int) or isinstance(n, bool):\n        raise TypeError(\"n must be an integer\")\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\n\ndef run"
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.120892405509949e-05,
+          "gen_tokens": 256,
+          "decode_s": 12.434118041070178,
+          "wall_s": 12.435293912887573,
+          "cached_tokens": 37,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "Here's a Python function to compute the n-th Fibonacci number, along with some tests:\n\n```python\ndef fibonacci(n):\n    \"\"\"\n    Return the n-th Fibonacci number.\n\n    The sequence starts with fib(0) = 0 and fib(1) = 1.\n\n    :param n: non-negative integer index\n    :return: the n-th Fibonacci number\n    :raises ValueError: if n is negative\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n <= 1:\n        return n\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\n\nif __name__ == \"__main__\":\n    # quick tests\n    assert fibonacci(0) == 0\n    assert fibonacci(1) == 1\n    assert fibonacci(2) == 1\n    assert fibonacci(5) == 5\n    assert fibonacci(10) == 55\n   "
+        }
+      ]
+    },
+    "lru": {
+      "decode_tps": 20.584935553080328,
+      "gen_tokens": 256,
+      "acceptance": null,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.2681607080157846,
+          "gen_tokens": 256,
+          "decode_s": 12.430067667039111,
+          "wall_s": 12.6994149684906,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "import collections\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = collections.OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        self.cache.move_to_end(key, last=True)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.pop(key)\n        self.cache[key] = value\n        self.cache.move_to_end(key, last=True)\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n\nDesign: uses an OrderedDict as an ordered map that supports fast insertion/removal and ordering. get marks a key as recently used, put inserts/updates and evicts the least-recently-used key (front) when over capacity. Operations are average O(1), with space O(capacity). Note"
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 6.612506695091724e-05,
+          "gen_tokens": 256,
+          "decode_s": 12.44249637494795,
+          "wall_s": 12.44382095336914,
+          "cached_tokens": 35,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "Here's an LRU cache implementation:\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```\n\n**Design explanation:** The cache uses an `OrderedDict`, a built-in Python structure that maintains insertion/access order. Each `get` marks the accessed key as most recently used by moving it to the end. Each `put` inserts or updates the key and moves it to the end as well. If the"
+        }
+      ]
+    },
+    "ottoman": {
+      "decode_tps": 20.511476974537345,
+      "gen_tokens": 252,
+      "acceptance": null,
+      "runs": [
+        {
+          "prompt_tokens": 32,
+          "prefill_s": 0.25285270798485726,
+          "gen_tokens": 252,
+          "decode_s": 12.284310917020775,
+          "wall_s": 12.53858995437622,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "The administrative reforms of the 19th century, often associated with the Tanzimat, aimed to modernize the Ottoman state by centralizing authority, building efficient institutions, and integrating the empire more fully into the modern, Western-influenced world. These reforms were driven by internal pressures such as economic decline, administrative inefficiency, and rising nationalism, as well as external pressures from European powers and the loss of territory.\n\nKey elements included administrative centralization, in which central government was strengthened and local authority was reorganized under more uniform rules. The empire also pursued legal and fiscal reforms, creating more systematic taxation systems and codifying laws to reduce corruption and uneven governance. Educational and military institutions were reformed to create a more standardized bureaucracy and conscript army, while new systems of record-keeping and governance were introduced to make administration more predictable and accountable.\n\nThe reforms were not fully successful in eliminating political instability, but they marked a major shift from a traditional, decentralized Ottoman system toward a more modern state. They also intensified tensions between the central government and various religious and ethnic groups, setting the stage for further nationalist movements and political conflict."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.516599725931883e-05,
+          "gen_tokens": 140,
+          "decode_s": 6.826277125044726,
+          "wall_s": 6.827582836151123,
+          "cached_tokens": 32,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "19th-century Ottoman administrative reforms were part of a broader modernization effort known as the Tanzimat (1839–1876). These reforms aimed to centralize power, reduce the autonomy of traditional elites, and align the empire more closely with Western European state structures.\n\nKey aspects included legal and administrative codification, which standardized laws, taxation, and governance. Military reforms modernized the army and bureacracy. Administrative structures were also streamlined to pursue greater efficiency and centralized control across provinces.\n\nThese changes were intended to counter internal decline and European pressure, though they often faced resistance from conservative factions and local elites."
+        }
+      ]
+    },
+    "balat": {
+      "decode_tps": 20.517919487557474,
+      "gen_tokens": 176,
+      "acceptance": null,
+      "runs": [
+        {
+          "prompt_tokens": 29,
+          "prefill_s": 0.24997999996412545,
+          "gen_tokens": 176,
+          "decode_s": 8.569442042033188,
+          "wall_s": 8.820698738098145,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "Balat, İstanbul'un tarihi semtlerinden biridir. Tarihi, Bizans dönemine kadar uzanır ve Osmanlı döneminde de önemli bir yerleşim alanı olmuştur. Bölgede farklı etnik kökenlere mensup insanlar yaşamıştır ve bu çeşitlilik, semtin kültürel dokusuna yansımıştır.\n\nBalat, özellikle Rum, Yahudi ve Türk topluluklarının bir arada yaşadığı tarihi bir mihenk noktası olarak anılsa da, zaman içinde çeşitli göç dalgaları ve şehrin dönüşümüyle değişmiştir. Günümüzde turistler ve araştırmacılar için önemli bir kültürel ve tarihi mekan olmaya devam etmektedir.\n\nEğer daha spesifik bir zaman dilimi veya belirli bir topluluk hakkında bilgi istiyorsanız, yardım edebilirim."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.595797069370747e-05,
+          "gen_tokens": 251,
+          "decode_s": 12.245249000028707,
+          "wall_s": 12.246623992919922,
+          "cached_tokens": 29,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "Balat, İstanbul'un Fatih ilçesinde yer alan tarihi bir mahalle olup, Osmanlı döneminden günümüze kadar uzanan zengin bir geçmişe sahiptir. Adını, Bizans döneminde bölgede yaşayan Balkan kökenli halktan alır; bu yüzden bu mahalle \"Balkanlılar semti\" olarak da bilinir.\n\nTarihi sürecinde Balat, çeşitli kültürlerin ve etnik grupların kesişim noktası olmuştur. Özellikle Rum, Ermeni ve Laz topluluklarıyla zenginleşmiş, farklı diller ve inançlarla yoğrulmuş bir mahalle olmuştur. 20. yüzyılda birçok Rum ve Ermeni yerleşik hayata devam etti; sonraki süreçlerde ise getto benzeri bir karakter kazanarak korunmaya değer tarihi ve kültürel değerlerini bugüne kadar ulaştırmıştır.\n\nGünümüzde Balat, taş evleri, sokakları ve renkli yapılarıyla turistik ve kültürel bir mekan olarak bilinir; aynı zamanda İstanbul'un özgün tarihini ve çeşitliliği yansıtan önemli bir semttir."
+        }
+      ]
+    },
+    "train": {
+      "decode_tps": 20.547345051654542,
+      "gen_tokens": 86,
+      "acceptance": null,
+      "runs": [
+        {
+          "prompt_tokens": 42,
+          "prefill_s": 0.2832553329644725,
+          "gen_tokens": 86,
+          "decode_s": 4.177357167005539,
+          "wall_s": 4.461822986602783,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "Average speed is total distance divided by total time.\nDistance = 120 km\nTime = 1.5 hours\nAverage speed = distance / time = 120 / 1.5\nNow divide: 1.5 × 80 = 120, so 120 / 1.5 = 80 km/h.\n\nTherefore, the train's average speed is 80 km/h."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.141695823520422e-05,
+          "gen_tokens": 97,
+          "decode_s": 4.729974290938117,
+          "wall_s": 4.731281042098999,
+          "cached_tokens": 42,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "To find the average speed of the train, use the formula:\n\nSpeed = Distance / Time\n\nGiven:\n- Distance = 120 km\n- Time = 1.5 hours\n\nSubstitute the values:\n\nSpeed = 120 km / 1.5 hours\n\nNow divide:\n\n120 / 1.5 = 80\n\nSo the average speed is:\n\n80 km/h\n\nThe train travels an average of 80 kilometers per hour."
+        }
+      ]
+    },
+    "json": {
+      "decode_tps": 20.523204749129377,
+      "gen_tokens": 118,
+      "acceptance": null,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.26329350005835295,
+          "gen_tokens": 118,
+          "decode_s": 5.739924666006118,
+          "wall_s": 6.004482746124268,
+          "cached_tokens": 0,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "{\n  \"name\": \"Jordan Hayes\",\n  \"age\": 34,\n  \"skills\": [\n    \"Project Management\",\n    \"Data Analysis\",\n    \"Public Speaking\",\n    \"Python\"\n  ],\n  \"address\": {\n    \"street\": \"123 Fictional Avenue\",\n    \"city\": \"Exampleville\",\n    \"state\": \"EX\",\n    \"zip\": \"00000\"\n  }\n}"
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.279100827872753e-05,
+          "gen_tokens": 233,
+          "decode_s": 11.37215083395131,
+          "wall_s": 11.373471975326538,
+          "cached_tokens": 35,
+          "draft_n": 0,
+          "draft_accepted": 0,
+          "text": "I can help with that. Here's a fictional employee in a JSON object:\n\n```json\n{\n  \"name\": \"Jordan Avery\",\n  \"age\": 32,\n  \"skills\": [\"project management\", \"data analysis\", \"customer support\", \"team leadership\"],\n  \"address\": \"123 Sample Lane, Springfield, ST 12345\"\n}\n```\n\nThis is entirely made up and doesn't represent a real person. Note that fictional or made-up personal information is fine for examples, puzzles, and demos, but it shouldn't be used to pose as an actual individual. If you're building or testing an application, this format should work.\n\nOne practical tip: if you're using JSON to test a system, avoid filling it with real people's names, addresses, or identifying details. If you need a more realistic-looking sample, I can generate additional invented (still non-real) records or vary the fields, such as adding department, role, or contact info."
+        }
+      ]
+    }
+  },
+  "started": "2026-11-25 22:15:57",
+  "decode_mean_tps": 20.51887258491953
+}

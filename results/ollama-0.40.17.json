@@ -1,0 +1,306 @@
+{
+  "label": "ollama-0.40.17",
+  "prefill": {
+    "p512": {
+      "prompt_tokens": 519,
+      "prefill_tps": 186.11659651237187,
+      "ttft_s": 2.783201895,
+      "runs": [
+        {
+          "prompt_tokens": 519,
+          "prefill_s": 2.783029041,
+          "cached_tokens": 0,
+          "gen_tokens": 16,
+          "decode_s": 0.989890625,
+          "load_s": 0.001713167,
+          "wall_s": 3.7825558185577393,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 22,
+          "draft_accepted": 10
+        },
+        {
+          "prompt_tokens": 517,
+          "prefill_s": 2.783374749,
+          "cached_tokens": 0,
+          "gen_tokens": 16,
+          "decode_s": 0.561607833,
+          "load_s": 0.001774042,
+          "wall_s": 3.3518688678741455,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 17,
+          "draft_accepted": 13
+        }
+      ]
+    },
+    "p2k": {
+      "prompt_tokens": 2143,
+      "prefill_tps": 193.8186683717264,
+      "ttft_s": 11.054146792000001,
+      "runs": [
+        {
+          "prompt_tokens": 2143,
+          "prefill_s": 11.053919042,
+          "cached_tokens": 0,
+          "gen_tokens": 16,
+          "decode_s": 0.95158925,
+          "load_s": 0.002966625,
+          "wall_s": 12.019783020019531,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 20,
+          "draft_accepted": 11
+        },
+        {
+          "prompt_tokens": 2142,
+          "prefill_s": 11.054374542,
+          "cached_tokens": 0,
+          "gen_tokens": 16,
+          "decode_s": 0.998996875,
+          "load_s": 0.001472291,
+          "wall_s": 12.062756061553955,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 18,
+          "draft_accepted": 10
+        }
+      ]
+    },
+    "p8k": {
+      "prompt_tokens": 8818,
+      "prefill_tps": 185.58422779607778,
+      "ttft_s": 47.512279770999996,
+      "runs": [
+        {
+          "prompt_tokens": 8818,
+          "prefill_s": 47.600912584,
+          "cached_tokens": 0,
+          "gen_tokens": 16,
+          "decode_s": 0.993627333,
+          "load_s": 0.003167083,
+          "wall_s": 48.62937617301941,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 20,
+          "draft_accepted": 11
+        },
+        {
+          "prompt_tokens": 8817,
+          "prefill_s": 47.423646958,
+          "cached_tokens": 0,
+          "gen_tokens": 16,
+          "decode_s": 1.120034125,
+          "load_s": 0.00354625,
+          "wall_s": 48.57013988494873,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 22,
+          "draft_accepted": 11
+        }
+      ]
+    }
+  },
+  "decode": {
+    "fib": {
+      "decode_tps": 20.561063579169478,
+      "gen_tokens": 256,
+      "acceptance": 0.5643224699828473,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.682128666,
+          "cached_tokens": 0,
+          "gen_tokens": 256,
+          "decode_s": 12.428480084,
+          "load_s": 0.002573833,
+          "wall_s": 13.118682861328125,
+          "text": "```python\ndef fibonacci(n):\n    \"\"\"\n    Return the n-th Fibonacci number.\n\n    Uses the convention:\n        fibonacci(0) == 0\n        fibonacci(1) == 1\n        fibonacci(n) == fibonacci(n - 1) + fibonacci(n - 2)\n\n    Args:\n        n (int): Non-negative index of the Fibonacci number.\n\n    Returns:\n        int: The n-th Fibonacci number.\n\n    Raises:\n        TypeError: If n is not an integer.\n        ValueError: If n is negative.\n    \"\"\"\n    if isinstance(n, bool) or not isinstance(n, int):",
+          "thinking_chars": 0,
+          "draft_n": 294,
+          "draft_accepted": 165
+        },
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.153979666,
+          "cached_tokens": 31,
+          "gen_tokens": 256,
+          "decode_s": 12.473035208,
+          "load_s": 0.001558542,
+          "wall_s": 12.63285207748413,
+          "text": "```python\ndef fibonacci(n):\n    \"\"\"\n    Return the n-th Fibonacci number.\n\n    Uses the convention:\n        fibonacci(0) == 0\n        fibonacci(1) == 1\n        fibonacci(n) == fibonacci(n - 1) + fibonacci(n - 2)\n\n    Args:\n        n (int): Non-negative index of the Fibonacci number.\n\n    Returns:\n        int: The n-th Fibonacci number.\n\n    Raises:\n        TypeError: If n is not an integer.\n        ValueError: If n is negative.\n    \"\"\"\n    if isinstance(n, bool) or not isinstance(n, int):",
+          "thinking_chars": 0,
+          "draft_n": 289,
+          "draft_accepted": 164
+        }
+      ]
+    },
+    "lru": {
+      "decode_tps": 17.24768109597514,
+      "gen_tokens": 256,
+      "acceptance": 0.4021024967148489,
+      "runs": [
+        {
+          "prompt_tokens": 33,
+          "prefill_s": 0.696577583,
+          "cached_tokens": 0,
+          "gen_tokens": 256,
+          "decode_s": 15.04170575,
+          "load_s": 0.007771583,
+          "wall_s": 15.750703811645508,
+          "text": "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()  # key -> value, ordered by recency\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        self.cache.move_to_end(key)  # mark as most recently",
+          "thinking_chars": 0,
+          "draft_n": 368,
+          "draft_accepted": 146
+        },
+        {
+          "prompt_tokens": 33,
+          "prefill_s": 0.150669209,
+          "cached_tokens": 29,
+          "gen_tokens": 256,
+          "decode_s": 14.64864775,
+          "load_s": 0.001859084,
+          "wall_s": 14.806243181228638,
+          "text": "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()  # key -> value, ordered by recency\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        self.cache.move_to_end(key)  # mark as most recently",
+          "thinking_chars": 0,
+          "draft_n": 393,
+          "draft_accepted": 160
+        }
+      ]
+    },
+    "ottoman": {
+      "decode_tps": 13.599561347091232,
+      "gen_tokens": 256,
+      "acceptance": 0.1765834932821497,
+      "runs": [
+        {
+          "prompt_tokens": 30,
+          "prefill_s": 0.646084208,
+          "cached_tokens": 0,
+          "gen_tokens": 256,
+          "decode_s": 18.800370208,
+          "load_s": 0.001250542,
+          "wall_s": 19.451951026916504,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 260,
+          "draft_accepted": 46
+        },
+        {
+          "prompt_tokens": 30,
+          "prefill_s": 0.150226667,
+          "cached_tokens": 26,
+          "gen_tokens": 256,
+          "decode_s": 18.847963083,
+          "load_s": 0.001887125,
+          "wall_s": 19.0048987865448,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 261,
+          "draft_accepted": 46
+        }
+      ]
+    },
+    "balat": {
+      "decode_tps": 14.977843785765883,
+      "gen_tokens": 256,
+      "acceptance": 0.32451499118165783,
+      "runs": [
+        {
+          "prompt_tokens": 27,
+          "prefill_s": 0.588766875,
+          "cached_tokens": 0,
+          "gen_tokens": 256,
+          "decode_s": 17.302295458,
+          "load_s": 0.001490875,
+          "wall_s": 17.896462202072144,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 284,
+          "draft_accepted": 88
+        },
+        {
+          "prompt_tokens": 27,
+          "prefill_s": 0.141982416,
+          "cached_tokens": 23,
+          "gen_tokens": 256,
+          "decode_s": 16.886584875,
+          "load_s": 0.000991834,
+          "wall_s": 17.033622980117798,
+          "text": "",
+          "thinking_chars": 0,
+          "draft_n": 283,
+          "draft_accepted": 96
+        }
+      ]
+    },
+    "train": {
+      "decode_tps": 20.01273399803189,
+      "gen_tokens": 159,
+      "acceptance": 0.5582655826558266,
+      "runs": [
+        {
+          "prompt_tokens": 40,
+          "prefill_s": 0.772166292,
+          "cached_tokens": 0,
+          "gen_tokens": 159,
+          "decode_s": 7.944519208,
+          "load_s": 0.002069625,
+          "wall_s": 8.724175214767456,
+          "text": "Average speed = total distance ÷ total time.\n\n1. Distance = 120 km  \n2. Time = 1.5 hours  \n3. Average speed = 120 ÷ 1.5  \n4. 120 ÷ 1.5 = 80  \n\nSo the train’s average speed is **80 km/h**.",
+          "thinking_chars": 0,
+          "draft_n": 185,
+          "draft_accepted": 103
+        },
+        {
+          "prompt_tokens": 40,
+          "prefill_s": 0.157266625,
+          "cached_tokens": 36,
+          "gen_tokens": 159,
+          "decode_s": 7.94536375,
+          "load_s": 0.00191675,
+          "wall_s": 8.108230113983154,
+          "text": "Average speed = total distance ÷ total time.\n\n1. Distance = 120 km  \n2. Time = 1.5 hours  \n3. Average speed = 120 ÷ 1.5  \n4. 120 ÷ 1.5 = 80  \n\nSo the train’s average speed is **80 km/h**.",
+          "thinking_chars": 0,
+          "draft_n": 184,
+          "draft_accepted": 103
+        }
+      ]
+    },
+    "json": {
+      "decode_tps": 18.99156111486711,
+      "gen_tokens": 235,
+      "acceptance": 0.4852173913043478,
+      "runs": [
+        {
+          "prompt_tokens": 33,
+          "prefill_s": 0.68756825,
+          "cached_tokens": 0,
+          "gen_tokens": 235,
+          "decode_s": 11.804785666,
+          "load_s": 0.002275541,
+          "wall_s": 12.499610900878906,
+          "text": "{\n  \"name\": \"Alex Rivera\",\n  \"age\": 29,\n  \"skills\": [\n    \"Data analysis\",\n    \"Python\",\n    \"Project management\"\n  ],\n  \"address\": \"123 Fictional Lane, Sample City, ST 00000\"\n}",
+          "thinking_chars": 0,
+          "draft_n": 288,
+          "draft_accepted": 150
+        },
+        {
+          "prompt_tokens": 33,
+          "prefill_s": 0.155250041,
+          "cached_tokens": 29,
+          "gen_tokens": 235,
+          "decode_s": 13.000705833,
+          "load_s": 0.001869167,
+          "wall_s": 13.163358211517334,
+          "text": "{\n  \"name\": \"Alex Rivera\",\n  \"age\": 29,\n  \"skills\": [\n    \"Data analysis\",\n    \"Python\",\n    \"Project management\"\n  ],\n  \"address\": \"123 Fictional Lane, Sample City, ST 00000\"\n}",
+          "thinking_chars": 0,
+          "draft_n": 287,
+          "draft_accepted": 129
+        }
+      ]
+    }
+  },
+  "started": "2026-11-23 21:57:29",
+  "decode_mean_tps": 17.565074153483454
+}

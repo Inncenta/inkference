@@ -1,0 +1,103 @@
+Inkling 2 Mini engines: reference implementation (inkference_ref/) and fast path (inkference_fast/)
+
+Code ported from other projects
+- inkference_ref/: portions are ported from Ollama v0.40.17 (mlxrunner/model/inkling2 and mlx/). MIT License,
+  Copyright (c) Ollama, reproduced below.
+- inkference_fast/kernels/quant.py (nvfp4_quantize): port of the Metal kernel in Ollama v0.40.17
+  mlx/nvfp4_activation.go. Ollama MIT License below.
+- inkference_fast/kernels/experts.py, routing.py, glue.py, gemv.py: the semantics of the Inkling kernels in Ollama
+  pull request #19843 (nvfp4/mxfp8_swiglu_quantize, expert_sum, route_topk, loop_controller_down/gate,
+  grouped_short_matmul, relative_attention_part/merge), including the branch-free E2M1/E4M3 decoding.
+  Ollama MIT License below.
+- inkference_fast/kernels/prefill_attention.py: port of the relative_attention Metal kernel from mlx-lm pull
+  request #2086 (mlx_lm/models/inkling2/kernels.py, "Copyright © 2026 Apple Inc."). mlx-lm MIT License,
+  reproduced below.
+- inkference_fast/draft.py: port of the Inkling 2 MTP drafter in Ollama v0.40.17
+  (mlxrunner/model/inkling2/draft.go), with its draft_test.go cases ported to tests/fast/test_draft.py.
+  Ollama MIT License below.
+- inkference_fast/speculative.py: the round structure (anchor plus 7 mask rows, verify of the first n drafts,
+  buffered drafter context) and the adaptive depth policy follow Ollama v0.40.17 mlxrunner (dflash.go,
+  speculate.go, speculate_depth.go). Ollama MIT License below.
+- inkference_fast/kernels/prefill_moe.py: the grouped expert matmul ports the structure of MLX v0.32.4's
+  quantized matmul (mlx/backend/metal/kernels/fp_quantized.h: fp_qmm_t_impl, QuantizedBlockLoader, the E2M1 bit
+  decode of fp4.h; steel/gemm/loader.h and mma.h: BlockLoader, BlockMMA; utils.h: schedule_row_tile).
+  inkference_fast/kernels/prefill_attention.py's gated epilogue uses MLX's sigmoid formula (unary_ops.h).
+  MLX MIT License, reproduced below.
+
+Designs used without copying code
+- Strata (github.com/Niko1221/Strata, MIT): the bf16 GEMV layout (ink_linear_bf16_mv1), the fused unembed
+  argmax (ink_unembed_argmax_bf16) and one-threadgroup-per-KV-head split-K relative attention
+  (ink_relpos_gqa_splitk).
+- Strata v0.2.20 (MIT): reading each unique expert once across speculative verify rows (ink_moe_plan), used in
+  inkference_fast/kernels/experts_shared.py; its speculative cost model informed the depth policy.
+
+Sources consulted only: Hugging Face transformers models/inkling2_loop (Apache-2.0).
+
+----
+MIT License
+
+Copyright (c) Ollama
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----
+MIT License (mlx-lm)
+
+Copyright © 2023 Apple Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----
+MIT License (MLX)
+
+Copyright © 2023 Apple Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

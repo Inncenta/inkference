@@ -1,0 +1,67 @@
+{
+ "prefill": {
+  "2048": {
+   "best": 469.50444372878326,
+   "runs": [
+    469.50444372878326
+   ]
+  }
+ },
+ "breakdown": {
+  "local": {
+   "visits": 17,
+   "whole visit": 84.814,
+   "mixing + message gates": 1.09,
+   "attention": 26.15,
+   "experts": 57.465,
+   "convs + residual": 1.13
+  },
+  "global": {
+   "visits": 3,
+   "whole visit": 86.702,
+   "mixing + message gates": 1.537,
+   "attention": 28.072,
+   "experts": 56.948,
+   "convs + residual": 1.125
+  },
+  "local, messages": {
+   "visits": 20,
+   "whole visit": 92.002,
+   "mixing + message gates": 9.141,
+   "attention": 26.386,
+   "experts": 56.884,
+   "convs + residual": 0.829
+  },
+  "global, messages": {
+   "visits": 4,
+   "whole visit": 94.972,
+   "mixing + message gates": 9.736,
+   "attention": 28.077,
+   "experts": 57.057,
+   "convs + residual": 1.125
+  },
+  "local, MXFP8": {
+   "visits": 3,
+   "whole visit": 92.069,
+   "mixing + message gates": 1.501,
+   "attention": 26.211,
+   "experts": 64.424,
+   "convs + residual": 1.138
+  },
+  "global, MXFP8": {
+   "visits": 1,
+   "whole visit": 94.854,
+   "mixing + message gates": 2.346,
+   "attention": 28.061,
+   "experts": 64.293,
+   "convs + residual": 1.112
+  },
+  "per_chunk_ms": {
+   "whole visits": 4292.9,
+   "mixing + message gates": 251.8,
+   "attention": 1275.5,
+   "experts": 2771.2,
+   "convs + residual": 48.2
+  }
+ }
+}

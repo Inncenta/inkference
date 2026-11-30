@@ -1,0 +1,39 @@
+{
+ "label": "inkference-server",
+ "engine": "OpenAIChat",
+ "host": "http://127.0.0.1:8080",
+ "model": "inkling-2-mini",
+ "effort": null,
+ "health": {
+  "status": "ready",
+  "model": "inkling-2-mini",
+  "engine": "fast",
+  "context": 32768,
+  "drafting": true,
+  "effort": "none",
+  "sampling": "greedy",
+  "busy": false,
+  "queued": 0,
+  "requests": 42,
+  "cached_tokens": 108,
+  "memory_gb": {
+   "active": 21.98,
+   "peak": 23.53
+  },
+  "last": {
+   "prompt_tokens": 35,
+   "reused": 35,
+   "prompt_ms": 0.09541702456772327,
+   "prompt_per_second": null,
+   "tokens": 74,
+   "decode_per_second": 33.16944032061102,
+   "drafted": 92,
+   "accepted": 51,
+   "finish": "stop",
+   "at": 1795634633.4844742
+  },
+  "pid": 11975,
+  "url": "http://127.0.0.1:8080"
+ },
+ "started": "2026-11-25 22:24:07"
+}

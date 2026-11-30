@@ -1,0 +1,28 @@
+{
+ "label": "inkference-server-salt",
+ "engine": "OpenAIChat",
+ "host": "http://127.0.0.1:8080",
+ "model": "inkling-2-mini",
+ "effort": null,
+ "health": {
+  "status": "ready",
+  "model": "inkling-2-mini",
+  "engine": "fast",
+  "context": 32768,
+  "drafting": true,
+  "effort": "none",
+  "sampling": "greedy",
+  "busy": false,
+  "queued": 0,
+  "requests": 0,
+  "cached_tokens": 0,
+  "memory_gb": {
+   "active": 21.96,
+   "peak": 21.96
+  },
+  "last": null,
+  "pid": 86403,
+  "url": "http://127.0.0.1:8080"
+ },
+ "started": "2026-11-26 02:57:33"
+}

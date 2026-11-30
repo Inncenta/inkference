@@ -1,0 +1,18 @@
+{
+ "mlx": "0.32.4",
+ "manifest_digest": "8c3af3dcf53527766ae7c30348deb258fc53267692b3a0b1c7d47d399977a3ad",
+ "w4a4": {
+  "load_s": 5.10011158301495,
+  "prefill_512_tok_s": 131.54912693933323,
+  "prefill_2048_tok_s": 126.27931152665226,
+  "decode_ms_per_token": 88.04081202833913,
+  "decode_tok_s": 11.358368658368503,
+  "peak_mem_gb": 21.783142672
+ },
+ "w4a16": {
+  "load_s": 5.030892207985744,
+  "decode_ms_per_token": 75.94256251468323,
+  "decode_tok_s": 13.167846420861206,
+  "peak_mem_gb": 20.778749088
+ }
+}

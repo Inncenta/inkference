@@ -1,0 +1,8 @@
+{"id": "needle-6k-10", "text": "falcon", "raw_tail": "falcon<|end_message|>", "thinking_chars": 0, "finish": "stop", "prompt_tokens": 6060, "completion_tokens": 2, "seconds": 34.059}
+{"id": "needle-6k-50", "text": "falcon", "raw_tail": "falcon<|end_message|>", "thinking_chars": 0, "finish": "stop", "prompt_tokens": 6081, "completion_tokens": 2, "seconds": 33.034}
+{"id": "needle-6k-90", "text": "anchor", "raw_tail": "anchor<|end_message|>", "thinking_chars": 0, "finish": "stop", "prompt_tokens": 6088, "completion_tokens": 2, "seconds": 32.843}
+{"id": "needle-14k-10", "text": "orchid", "raw_tail": "orchid<|end_message|>", "thinking_chars": 0, "finish": "stop", "prompt_tokens": 14102, "completion_tokens": 2, "seconds": 80.53}
+{"id": "needle-14k-50", "text": "pebble", "raw_tail": "pebble<|end_message|>", "thinking_chars": 0, "finish": "stop", "prompt_tokens": 14083, "completion_tokens": 2, "seconds": 79.675}
+{"id": "needle-14k-90", "text": "tundra", "raw_tail": "tundra<|end_message|>", "thinking_chars": 0, "finish": "stop", "prompt_tokens": 14064, "completion_tokens": 2, "seconds": 79.144}
+{"id": "needle-28k-50", "text": "falcon", "raw_tail": "falcon<|end_message|>", "thinking_chars": 0, "finish": "stop", "prompt_tokens": 28065, "completion_tokens": 2, "seconds": 187.394}
+{"id": "needle-28k-90", "text": "velvet", "raw_tail": "velvet<|end_message|>", "thinking_chars": 0, "finish": "stop", "prompt_tokens": 28091, "completion_tokens": 2, "seconds": 181.119}

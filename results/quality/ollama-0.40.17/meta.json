@@ -1,0 +1,9 @@
+{
+ "label": "ollama-0.40.17",
+ "engine": "OllamaRaw",
+ "host": "http://127.0.0.1:11434",
+ "model": "inkling-2-mini",
+ "num_ctx": 32768,
+ "version": "0.40.17",
+ "started": "2026-11-25 22:53:51"
+}

@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="How the inkference_fast engine runs Inkling 2 Mini at 20.7 tokens per second on an M3 Pro Mac.">
+<title>Inside inkference_fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* base reset (standalone page) */
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+/* Layout: a 1040px frame; prose keeps a 68ch measure, figures take the full frame; sections stack in teaching order. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #10151c;
+  --ink-2: #3b4451;
+  --muted: #677180;
+  --rule: #dbe0e7;
+  --faint: #ebeff4;
+  --c-attn: #2a78d6;
+  --c-exp: #eb6834;
+  --c-head: #1baf7a;
+  --c-kv: #eda100;
+  --c-other: #a4acb7;
+  --c-dim: #c5ccd6;
+  --c-ours: #10151c;
+  --on-attn: #ffffff;
+  --on-exp: #ffffff;
+  --on-head: #0b0b0b;
+  --on-kv: #0b0b0b;
+  --good: #006300;
+  --bad: #c73434;
+  --focus: #2a78d6;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1217; --surface: #151b22; --ink: #e7ebf0; --ink-2: #b9c2cd; --muted: #8c96a3; --rule: #2a323c; --faint: #1d242d;
+    --c-attn: #3987e5; --c-exp: #d95926; --c-head: #199e70; --c-kv: #c98500; --c-other: #5e6773; --c-dim: #3b4450; --c-ours: #e7ebf0;
+    --on-attn: #ffffff; --on-exp: #ffffff; --on-head: #0b0b0b; --on-kv: #0b0b0b;
+    --good: #2fb52f; --bad: #e66767; --focus: #6da7ec;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1217; --surface: #151b22; --ink: #e7ebf0; --ink-2: #b9c2cd; --muted: #8c96a3; --rule: #2a323c; --faint: #1d242d;
+  --c-attn: #3987e5; --c-exp: #d95926; --c-head: #199e70; --c-kv: #c98500; --c-other: #5e6773; --c-dim: #3b4450; --c-ours: #e7ebf0;
+  --on-attn: #ffffff; --on-exp: #ffffff; --on-head: #0b0b0b; --on-kv: #0b0b0b;
+  --good: #2fb52f; --bad: #e66767; --focus: #6da7ec;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 0.95rem; }
+.prose p, .prose ul, .prose ol { margin: 0; }
+.prose ul, .prose ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.prose h3 { margin-top: 1.1rem; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.3rem, 6.2vw, 3.7rem); line-height: 1.04; font-weight: 600; }
+h1 .code-name { font-family: var(--font-mono); font-weight: 500; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.55rem, 3.4vw, 2.05rem); line-height: 1.15; font-weight: 600; }
+h3 { font-size: 1.22rem; line-height: 1.3; font-weight: 600; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+a { color: inherit; text-decoration-color: var(--c-attn); text-underline-offset: 3px; }
+strong { font-weight: 600; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+:not(pre) > code { background: var(--faint); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--faint); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 0; }
+pre code { font-size: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+sup { font-size: 0.7em; line-height: 0; }
+
+/* hero */
+.hero { padding-block: clamp(36px, 7vw, 72px) 28px; display: flex; flex-direction: column; gap: 18px; }
+.dek { font-size: clamp(1.05rem, 2vw, 1.2rem); line-height: 1.55; color: var(--ink-2); max-width: 62ch; margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; margin: 6px 0 0; }
+.facts div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
+.facts dd { margin: 0; font-family: var(--font-display); font-size: clamp(1.45rem, 3vw, 1.95rem); font-weight: 600; line-height: 1.1; }
+.facts dt { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; counter-reset: toc; }
+.toc li { counter-increment: toc; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; font-size: 13.5px; text-decoration: none; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 11px; background: var(--surface); }
+.toc a::before { content: counter(toc); font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.toc a:hover { border-color: var(--ink-2); color: var(--ink); }
+
+/* sections and figures */
+section { border-top: 1px solid var(--rule); padding-block: clamp(40px, 7vw, 72px); scroll-margin-top: 8px; }
+.sec-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; max-width: 68ch; }
+.fig { margin: 28px 0 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: clamp(14px, 2.6vw, 24px); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.prose + .fig, .fig + .prose { margin-top: 28px; }
+.fig + .prose { padding-top: 0; }
+.fig-title { font-weight: 600; font-size: 15px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; margin: 0; }
+.fig-title span { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; max-width: 82ch; }
+.diagram { overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 620px; height: auto; }
+details.data summary { cursor: pointer; font-size: 13.5px; color: var(--ink-2); width: fit-content; }
+details.data[open] summary { margin-bottom: 8px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 13px; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink-2); margin: 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; flex: none; background: var(--sw, var(--faint)); }
+.sw.local { background: var(--faint); border: 1px solid var(--rule); }
+.sw.mxsw { background: var(--faint); border: 1px solid var(--rule); box-shadow: inset 0 -4px 0 var(--c-exp); }
+.note { font-size: 14px; color: var(--ink-2); background: var(--faint); border-radius: 8px; padding: 12px 14px; margin: 0; }
+.spec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; margin: 0; }
+.spec-list div { min-width: 0; }
+.spec-list dt { font-size: 12.5px; color: var(--muted); }
+.spec-list dd { margin: 0; font-family: var(--font-mono); font-size: 14px; }
+
+/* tooltip */
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 6px; padding: 7px 10px; font-size: 13px; line-height: 1.35; max-width: 260px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); }
+.tip-v { font-weight: 600; display: block; }
+.tip-l { display: block; opacity: 0.82; }
+
+/* 48-visit strip */
+.strip { display: flex; flex-wrap: wrap; gap: 14px 10px; }
+.seg { flex: 6 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.seg.wide { flex-grow: 12; }
+.seg-label { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.cells { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; }
+.cell { appearance: none; -webkit-appearance: none; min-width: 0; height: 46px; padding: 0; border: 1px solid var(--rule); border-radius: 4px; background: var(--faint); color: var(--muted); font: 500 11px/1 var(--font-mono); cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
+.cell.g { background: var(--c-attn); border-color: transparent; color: var(--on-attn); }
+.cell.mx { box-shadow: inset 0 -5px 0 var(--c-exp); }
+.cell:hover { border-color: var(--ink-2); transform: translateY(-2px); }
+.cell[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.vd { border-top: 1px solid var(--rule); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.vd-title { font-family: var(--font-display); font-weight: 600; font-size: 17px; margin: 0; }
+.vd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 26px; margin: 0; }
+.vd-grid div { min-width: 0; }
+.vd-grid dt { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.vd-grid dd { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+
+/* horizontal bar charts */
+.hb { display: flex; flex-direction: column; gap: 6px; }
+.hb-row { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 3.4rem; column-gap: 12px; align-items: center; border-radius: 4px; }
+.hb-row[tabindex]:hover .hb-label { color: var(--ink); }
+.hb-label { font-size: 14px; color: var(--ink-2); line-height: 1.35; min-width: 0; }
+.hb-label small { display: block; font-size: 12px; color: var(--muted); }
+.hb-label .tag { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin-right: 6px; }
+.hb-track { position: relative; height: 24px; border-left: 1px solid var(--rule); }
+.hb-bar { position: absolute; left: 0; top: 4px; height: 16px; width: var(--w); background: var(--c-dim); border-radius: 0 4px 4px 0; }
+.hb-bar.ours { background: var(--c-ours); }
+.hb-val { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+.hb-line { position: absolute; top: -4px; bottom: -4px; left: var(--x); border-left: 1.5px dashed var(--ink-2); }
+.hb-group { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+.hb-head .hb-track { border-left-color: transparent; height: 18px; }
+.hb-line-label { position: absolute; left: var(--x); bottom: 0; transform: translateX(-100%); padding-right: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+
+/* stacked bars */
+.stacks { display: flex; flex-direction: column; gap: 12px; }
+.stack-row { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.stack-row .lbl { font-size: 13.5px; color: var(--ink-2); line-height: 1.3; }
+.stack-row .lbl small { display: block; font-family: var(--font-mono); color: var(--muted); font-size: 12px; }
+.stack { display: flex; gap: 2px; height: 28px; width: var(--w); }
+.stack .s { flex: var(--v) 1 0; min-width: 3px; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; cursor: default; }
+.s-lab { font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--on); font-variant-numeric: tabular-nums; }
+.s.nolab .s-lab { visibility: hidden; }
+.s.attn { background: var(--c-attn); --on: var(--on-attn); }
+.s.exp { background: var(--c-exp); --on: var(--on-exp); }
+.s.head { background: var(--c-head); --on: var(--on-head); }
+.s.kv { background: var(--c-kv); --on: var(--on-kv); }
+.s.other { background: var(--c-other); --on: var(--ink); }
+.s.gap { background: var(--c-dim); --on: var(--ink); }
+
+/* kernel chain */
+.chain { list-style: none; margin: 0; padding: 0; }
+.chain li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 9.5rem; column-gap: 14px; align-items: start; padding: 11px 0; border-top: 1px solid var(--rule); }
+.chain li:first-child { border-top: 0; }
+.chain .grp { display: block; padding: 18px 0 6px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-top: 0; }
+.k-n { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.k-n::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); flex: none; }
+.chain .glue { --dot: var(--c-other); }
+.chain .attn { --dot: var(--c-attn); }
+.chain .exp { --dot: var(--c-exp); }
+.chain .mlx { --dot: var(--rule); }
+.k-body { min-width: 0; }
+.k-body code { background: none; padding: 0; font-weight: 500; font-size: 14px; }
+.k-body .x { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-left: 6px; }
+.k-body p { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.k-bytes { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding-top: 4px; }
+.k-bytes .mb-v { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); text-align: right; line-height: 1.3; }
+.k-bytes .mb-v.zero { color: var(--muted); }
+.mbt { width: 100%; height: 6px; border-radius: 3px; background: var(--faint); position: relative; }
+.mbt i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); min-width: 2px; border-radius: 3px; background: var(--dot); }
+
+/* buttons */
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { appearance: none; -webkit-appearance: none; font: 500 13.5px/1 var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+.btn:hover { border-color: var(--ink-2); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* nibble decoder */
+.nib-pick { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.nib-b { appearance: none; -webkit-appearance: none; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 7px 2px; font: 500 12px/1.2 var(--font-mono); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.nib-b small { font-size: 11px; color: var(--muted); }
+.nib-b:hover { border-color: var(--ink-2); }
+.nib-b[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.nib-b[aria-pressed="true"] small { color: var(--bg); opacity: 0.8; }
+.nib-rows { display: flex; flex-direction: column; gap: 12px; }
+.nib-row { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); column-gap: 14px; align-items: center; }
+.nib-k { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.nib-k code { font-size: 12px; }
+.bits { display: flex; gap: 3px; flex-wrap: nowrap; }
+.bit { flex: 0 1 26px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.bit.sep { margin-left: 8px; }
+.bit b { display: grid; place-items: center; width: 100%; height: 30px; border-radius: 4px; border: 1px solid var(--rule); background: var(--faint); font: 500 13px var(--font-mono); color: var(--muted); }
+.bit i { font-style: normal; font-size: 10px; color: var(--muted); font-family: var(--font-mono); }
+.bit.hot b { color: var(--on-attn); border-color: transparent; }
+.bit.hot.fs b { background: var(--c-exp); }
+.bit.hot.fe b { background: var(--c-attn); }
+.bit.hot.fm b { background: var(--c-head); color: var(--on-head); }
+.nib-val { font-size: 15px; }
+.nib-val strong { font-family: var(--font-display); font-size: 20px; }
+
+/* 4-over-6 demo */
+.q46 { display: flex; flex-direction: column; gap: 12px; }
+.q46-values { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); margin: 0; word-spacing: 0.35em; line-height: 1.7; }
+.q46-plot { width: 100%; min-width: 0; }
+#q46-svg { display: block; width: 100%; height: 212px; }
+#q46-svg text { font-family: var(--font-body); fill: var(--ink); }
+#q46-svg .q-h { font-weight: 600; font-size: 13px; }
+#q46-svg .q-err { font-size: 12.5px; font-family: var(--font-mono); }
+#q46-svg .q-axis { stroke: var(--rule); stroke-width: 1.5; }
+#q46-svg .q-tick { stroke: var(--ink-2); stroke-width: 1; }
+#q46-svg .q-lv { font-size: 11px; font-family: var(--font-mono); fill: var(--muted); }
+#q46-svg .q-move { stroke-width: 1.25; fill: none; }
+#q46-svg .q-dot { stroke: var(--surface); stroke-width: 2; }
+#q46-svg .q-win .q-dot { fill: var(--c-exp); }
+#q46-svg .q-win .q-move { stroke: var(--c-exp); }
+#q46-svg .q-lose .q-dot { fill: var(--c-dim); }
+#q46-svg .q-lose .q-move { stroke: var(--c-dim); }
+#q46-svg .q-lose .q-h, #q46-svg .q-lose .q-err { fill: var(--muted); }
+.q46-result { margin: 0; font-size: 14.5px; }
+
+/* static diagrams */
+.diagram svg text { fill: var(--ink); font-family: var(--font-body); font-size: 12px; }
+.diagram svg .m { font-family: var(--font-mono); font-size: 11px; }
+.diagram svg .mut { fill: var(--muted); }
+.diagram svg .b { font-weight: 600; }
+.diagram svg .on { fill: var(--on-attn); }
+.diagram svg .cellr { fill: var(--faint); stroke: var(--rule); }
+.diagram svg .hl { fill: var(--c-attn); }
+.diagram svg .hl-soft { fill: var(--c-attn); fill-opacity: 0.35; }
+.diagram svg .box { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.25; }
+.diagram svg .box2 { fill: var(--faint); stroke: var(--rule); }
+.diagram svg .ln { stroke: var(--muted); stroke-width: 1; fill: none; }
+.diagram svg .arr { stroke: var(--ink-2); stroke-width: 1.4; fill: none; }
+.diagram svg .ah { fill: var(--ink-2); }
+.diagram svg .run { fill: var(--c-attn); }
+.diagram svg .build { fill: var(--c-exp); }
+.diagram svg .idle { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.diagram svg .axis { stroke: var(--rule); stroke-width: 1; }
+
+/* speculative decoding */
+.spec { display: grid; grid-template-columns: minmax(0, 12rem) repeat(5, minmax(0, 1fr)); gap: 10px 8px; align-items: center; }
+.spec .k { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.spec .ctx { grid-column: 2 / -1; font-family: var(--font-mono); font-size: 14px; }
+.chip { font: 500 13.5px/1 var(--font-mono); padding: 9px 4px; border-radius: 6px; border: 1px solid var(--rule); background: var(--faint); text-align: center; white-space: nowrap; min-width: 0; }
+.chip.ok { border-color: var(--good); color: var(--good); background: color-mix(in srgb, var(--good) 9%, var(--surface)); }
+.chip.no { border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, var(--surface)); }
+.chip.gone { color: var(--muted); text-decoration: line-through; background: transparent; border-style: dashed; }
+.chip.keep { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip.empty { visibility: hidden; }
+
+/* glossary */
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 32px; margin: 0; }
+.gloss div { min-width: 0; }
+.gloss dt { font-weight: 600; font-size: 14.5px; }
+.gloss dd { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+footer { border-top: 1px solid var(--rule); padding-block: 28px 48px; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .seg, .seg.wide { flex-basis: 100%; }
+  .cells { grid-template-columns: repeat(var(--n), minmax(0, 42px)); }
+  .cell { height: 40px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hb-row { grid-template-columns: minmax(0, 1fr) 3.2rem; row-gap: 3px; }
+  .hb-row .hb-label { grid-column: 1 / -1; }
+  .hb-head { display: none; }
+  .stack-row { grid-template-columns: minmax(0, 1fr); row-gap: 5px; }
+  .chain li { grid-template-columns: 2.6rem minmax(0, 1fr); row-gap: 6px; }
+  .chain .k-bytes { grid-column: 2; align-items: flex-start; flex-direction: row-reverse; justify-content: flex-end; gap: 10px; }
+  .chain .mbt { width: 7rem; margin-top: 5px; }
+  .nib-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nib-row { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .bits { gap: 2px; }
+  .bit { flex-basis: 17px; }
+  .bit.sep { margin-left: 5px; }
+  .bit b { height: 26px; font-size: 12px; }
+  .bit i { font-size: 9px; }
+  .spec { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .chip { font-size: 12px; padding: 8px 2px; }
+  .spec .k, .spec .ctx { grid-column: 1 / -1; }
+  .spec .k { margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cell { transition: none; }
+  .cell:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="tip" id="tip" hidden><span class="tip-v"></span><span class="tip-l"></span></div>
+
+<header class="hero wrap">
+  <p class="eyebrow">Inkference engine · how step 2 works</p>
+  <h1>Inside <span class="code-name">inkference_fast</span></h1>
+  <p class="dek">Our engine runs Inkling 2 Mini at 20.7 tokens per second on an M3 Pro Mac (18-core GPU, 36 GB). That is 1.8× the step-1 reference, with the model's 4-bit activation math kept intact. This page explains what one token costs, what the GPU does to produce it, and which tricks bought the speed.</p>
+  <dl class="facts">
+    <div><dt>per token at short context</dt><dd>48.2 ms</dd></div>
+    <div><dt>read from memory per token</dt><dd>5.4 GB</dd></div>
+    <div><dt>layer visits per token</dt><dd>48</dd></div>
+    <div><dt>GPU launches per token</dt><dd>~1,220</dd></div>
+  </dl>
+
+  <figure class="fig" id="strip-fig">
+    <p class="fig-title">One token, 48 layer visits <span>hover over or tap a visit</span></p>
+    <div class="strip" id="strip" role="group" aria-label="The 48 layer visits one token makes, in order"></div>
+    <ul class="legend">
+      <li><span class="sw" style="--sw: var(--c-attn)"></span>Global attention: sees every earlier token</li>
+      <li><span class="sw local"></span>Sliding window: sees the last 1,024 tokens</li>
+      <li><span class="sw mxsw"></span>8-bit MXFP8 experts (all others are 4-bit NVFP4)</li>
+    </ul>
+    <div class="vd">
+      <p class="vd-title" id="vd-title">Visit 24 of 48 · layer 11 · loop pass 2 of 3</p>
+      <dl class="vd-grid">
+        <div><dt>Attention</dt><dd id="vd-attn">Global: sees every earlier token. Key and value convolutions use weights computed from each token, and past 8,192 tokens the queries are scaled up slightly as the context grows.</dd></div>
+        <div><dt>Experts</dt><dd id="vd-exp">8 of 128 experts, stored in 4-bit NVFP4.</dd></div>
+        <div><dt>Input</dt><dd id="vd-in">A learned mix of the residual blocks, plus messages from pass 1 through four small gates.</dd></div>
+        <div><dt>Reads per token</dt><dd id="vd-read">≈ 54 MB of attention weights, ≈ 36 MB of experts, and 4 KB of KV cache per earlier token.</dd></div>
+      </dl>
+    </div>
+    <figcaption>Inkling 2 Mini has 24 layers. Layers 6–17 run three times in a row, so every token makes 48 layer visits, and every visit reads that layer's weights again.</figcaption>
+  </figure>
+
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#limit">The speed limit</a></li>
+      <li><a href="#model">What runs per token</a></li>
+      <li><a href="#bytes">Where the bytes go</a></li>
+      <li><a href="#visit">One visit, kernel by kernel</a></li>
+      <li><a href="#tricks">What made it fast</a></li>
+      <li><a href="#prefill">Prefill</a></li>
+      <li><a href="#faithful">Staying faithful</a></li>
+      <li><a href="#next">Next: drafting</a></li>
+      <li><a href="#code">Reading the code</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+    </ol>
+  </nav>
+</header>
+
+<main>
+<section id="limit">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Bandwidth</p>
+      <h2>Decoding is a memory problem</h2>
+    </div>
+    <div class="prose">
+      <p>To produce one token, the model runs once from its first layer to its last. Every weight that run touches has to travel from memory to the GPU cores. For Inkling 2 Mini that is about 5.4 GB per token.</p>
+      <p>The M3 Pro's memory delivers at most 150 GB/s. So no engine can decode faster than 5.4 GB ÷ 150 GB/s = 36 ms per token, about 27.8 tokens per second, as long as it produces one token per pass.</p>
+      <p>The arithmetic is cheap by comparison. The GPU does one multiply-add per weight it reads and could finish all of them in a few milliseconds. The rest of the time it waits for data. Decoding is <strong>bandwidth-bound</strong>: an engine is fast when it reads few bytes and reads them at close to 150 GB/s.</p>
+      <p>inkference_fast takes 48.2 ms per token. That is an average of 112 GB/s, about 75% of what the hardware can deliver.</p>
+    </div>
+
+    <figure class="fig">
+      <p class="fig-title">Decode speed on the same chat prompts <span>tokens per second, mean of 6 prompts, greedy</span></p>
+      <div class="hb" role="group" aria-label="Decode speed by engine in tokens per second">
+        <div class="hb-row hb-head" aria-hidden="true"><span></span><span class="hb-track"><span class="hb-line-label" style="--x: 92.67%">limit for one token per pass: 27.8</span></span><span></span></div>
+        <div class="hb-group">One token per pass</div>
+        <div class="hb-row" tabindex="0" data-tip-value="20.7 tok/s" data-tip-label="inkference_fast, 4-bit weights and activations, no drafting">
+          <span class="hb-label">inkference_fast (ours)<small>4-bit weights and activations</small></span>
+          <span class="hb-track"><span class="hb-bar ours" style="--w: 69%"></span><span class="hb-line" style="--x: 92.67%"></span></span>
+          <span class="hb-val">20.7</span>
+        </div>
+        <div class="hb-row" tabindex="0" data-tip-value="20.0 tok/s" data-tip-label="Strata v0.2.20 without drafting">
+          <span class="hb-label">Strata<small>no activation quantization</small></span>
+          <span class="hb-track"><span class="hb-bar" style="--w: 66.67%"></span><span class="hb-line" style="--x: 92.67%"></span></span>
+          <span class="hb-val">20.0</span>
+        </div>
+        <div class="hb-row" tabindex="0" data-tip-value="19.0 tok/s" data-tip-label="mlx-lm Inkling port (PR #2086) with its kernels">
+          <span class="hb-label">mlx-lm Inkling port<small>4-bit weights, 16-bit activations</small></span>
+          <span class="hb-track"><span class="hb-bar" style="--w: 63.33%"></span><span class="hb-line" style="--x: 92.67%"></span></span>
+          <span class="hb-val">19.0</span>
+        </div>
+        <div class="hb-row" tabindex="0" data-tip-value="18.3 tok/s" data-tip-label="Plain MLX operations, no custom kernels">
+          <span class="hb-label">Plain MLX ops<small>4-bit weights, 16-bit activations</small></span>
+          <span class="hb-track"><span class="hb-bar" style="--w: 61%"></span><span class="hb-line" style="--x: 92.67%"></span></span>
+          <span class="hb-val">18.3</span>
+        </div>
+        <div class="hb-group">Several tokens per pass (drafting)</div>
+        <div class="hb-row" tabindex="0" data-tip-value="26.1 tok/s" data-tip-label="Strata with its DSpark drafter; 18.9 (Turkish) to 30.6 (code) per prompt">
+          <span class="hb-label">Strata with DSpark drafting<small>varies by prompt: 18.9 to 30.6</small></span>
+          <span class="hb-track"><span class="hb-bar" style="--w: 87%"></span><span class="hb-line" style="--x: 92.67%"></span></span>
+          <span class="hb-val">26.1</span>
+        </div>
+        <div class="hb-row" tabindex="0" data-tip-value="17.6 tok/s" data-tip-label="Ollama 0.40.17, drafting always on, about 77 ms per pass">
+          <span class="hb-label">Ollama 0.40.17<small>drafting always on</small></span>
+          <span class="hb-track"><span class="hb-bar" style="--w: 58.67%"></span><span class="hb-line" style="--x: 92.67%"></span></span>
+          <span class="hb-val">17.6</span>
+        </div>
+      </div>
+      <figcaption>Engines that produce one token per pass all sit under the bandwidth limit. A drafting engine can pass it, because one read of the weights checks several tokens. Ollama drafts too, but each of its passes takes about 77 ms on this machine. The dashed line is 5.4 GB per token at 150 GB/s.</figcaption>
+      <details class="data">
+        <summary>Show as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Engine</th><th class="num">Decode tok/s</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>inkference_fast (ours)</td><td class="num">20.7</td><td>W4A4, no drafting</td></tr>
+              <tr><td>Strata</td><td class="num">20.0</td><td>no activation quantization, no drafting</td></tr>
+              <tr><td>mlx-lm Inkling port</td><td class="num">19.0</td><td>W4A16, its own kernels</td></tr>
+              <tr><td>Plain MLX ops</td><td class="num">18.3</td><td>W4A16</td></tr>
+              <tr><td>Strata with DSpark drafting</td><td class="num">26.1</td><td>18.9 to 30.6 depending on the prompt</td></tr>
+              <tr><td>Ollama 0.40.17</td><td class="num">17.6</td><td>drafting always on</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+  </div>
+</section>
+
+<section id="model">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">The model</p>
+      <h2>What the model does with each token</h2>
+    </div>
+    <div class="prose">
+      <p>Inkling 2 Mini stores 26.4 billion parameters but uses about 5.4 billion for each token. Two design choices explain the gap, and both shape everything the engine does.</p>
+      <h3>A loop in the middle</h3>
+      <p>The model has 24 layers, but layers 6–17 run three times in a row, so a token makes 48 layer visits (the strip at the top). The loop gives the model the compute of 48 layers while storing the weights of 24. The GPU still reads those weights on every pass, so the loop saves memory without saving any bandwidth.</p>
+      <p>Each repeat of layers 6–17 starts from the same input as the first pass. What carries over is a message: every layer mixes in the previous pass's output through small learned gates.</p>
+      <h3>Experts instead of one big feed-forward block</h3>
+      <p>Each layer has 128 small feed-forward networks called experts. A router scores all 128 for the current token, and only the best 8 run. Experts hold 92% of the parameters, but a visit reads just 8 of them.</p>
+      <h3>Attention with a few extras</h3>
+      <p>Attention lets a token look back at earlier tokens. Inkling uses 24 query heads that share 8 key/value heads of 128 numbers each. Twenty of the 24 layers look back only 1,024 tokens (a sliding window). Layers 5, 11, 17 and 23 see the whole context. On top of standard attention, Inkling adds:</p>
+      <ul>
+        <li>a learned bias by distance, built from a 16-number position query per head and a 16 × 1,024 table;</li>
+        <li>an attention sink: one extra score per head that can soak up attention;</li>
+        <li>short 4-tap convolutions over the last few keys and values;</li>
+        <li>length limits on queries and keys (L2 clipping) and a sigmoid gate on the output.</li>
+      </ul>
+      <h3>A residual stream made of blocks</h3>
+      <p>In most transformers each layer adds its output to a running sum. Inkling closes a block every 6 layers and feeds each layer a learned, softmax-weighted mix of all blocks so far. The engine computes that mix and the RMSNorm after it in a single kernel.</p>
+      <h3>Number formats</h3>
+      <p>Attention weights and the vocabulary matrix are stored as bf16, 2 bytes per weight. Experts are stored as 4-bit NVFP4 in layers 0–19 and 8-bit MXFP8 in layers 20–23. The model was also trained with its expert inputs rounded to the same formats (4-bit inputs to the 4-bit experts, called W4A4), and the engine reproduces that rounding exactly.</p>
+    </div>
+    <figure class="fig">
+      <p class="fig-title">The shapes that matter</p>
+      <dl class="spec-list">
+        <div><dt>Hidden size</dt><dd>2,304</dd></div>
+        <div><dt>Vocabulary</dt><dd>200,058 tokens</dd></div>
+        <div><dt>Attention heads</dt><dd>24 query · 8 key/value · 128 wide</dd></div>
+        <div><dt>Experts per layer</dt><dd>128, top 8, 1,152 wide</dd></div>
+        <div><dt>Sliding window</dt><dd>1,024 tokens</dd></div>
+        <div><dt>Residual block</dt><dd>every 6 layers</dd></div>
+      </dl>
+    </figure>
+  </div>
+</section>
+
+<section id="bytes">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Bytes</p>
+      <h2>Where the 5.4 GB come from</h2>
+    </div>
+    <div class="prose">
+      <p>Reading memory is the cost, so the first question about a decode step is what it reads.</p>
+    </div>
+    <figure class="fig">
+      <p class="fig-title">Bytes read per decoded token <span>GB, both bars on the same scale</span></p>
+      <div class="stacks">
+        <div class="stack-row">
+          <span class="lbl">Short context<small>48.2 ms/token</small></span>
+          <div class="stack" style="--w: 77.7%" role="img" aria-label="Short context: attention weights 2.58 GB, experts 1.84 GB, vocabulary matrix 0.92 GB, other about 0.1 GB">
+            <span class="s attn" style="--v: 2.58" tabindex="0" data-tip-value="2.58 GB" data-tip-label="Attention weights: 48 visits × 54 MB"><span class="s-lab">2.58</span></span>
+            <span class="s exp" style="--v: 1.84" tabindex="0" data-tip-value="1.84 GB" data-tip-label="Experts: 8 per visit, 4.5 MB each (8.2 MB in layers 20–23)"><span class="s-lab">1.84</span></span>
+            <span class="s head" style="--v: 0.92" tabindex="0" data-tip-value="0.92 GB" data-tip-label="Vocabulary matrix (LM head), bf16"><span class="s-lab">0.92</span></span>
+            <span class="s other" style="--v: 0.1" tabindex="0" data-tip-value="≈ 0.1 GB" data-tip-label="Router, message gates, norms, convolutions"></span>
+          </div>
+        </div>
+        <div class="stack-row">
+          <span class="lbl">32k context<small>57.3 ms/token</small></span>
+          <div class="stack" style="--w: 95.4%" role="img" aria-label="32k context: the same plus 1.24 GB of KV cache">
+            <span class="s attn" style="--v: 2.58" tabindex="0" data-tip-value="2.58 GB" data-tip-label="Attention weights"><span class="s-lab">2.58</span></span>
+            <span class="s exp" style="--v: 1.84" tabindex="0" data-tip-value="1.84 GB" data-tip-label="Experts"><span class="s-lab">1.84</span></span>
+            <span class="s head" style="--v: 0.92" tabindex="0" data-tip-value="0.92 GB" data-tip-label="Vocabulary matrix (LM head)"><span class="s-lab">0.92</span></span>
+            <span class="s kv" style="--v: 1.24" tabindex="0" data-tip-value="1.24 GB" data-tip-label="KV cache: 1.07 GB in the 8 global visits, 0.17 GB in the 40 sliding-window visits"><span class="s-lab">1.24</span></span>
+            <span class="s other" style="--v: 0.1" tabindex="0" data-tip-value="≈ 0.1 GB" data-tip-label="Router, message gates, norms, convolutions"></span>
+          </div>
+        </div>
+      </div>
+      <ul class="legend">
+        <li><span class="sw" style="--sw: var(--c-attn)"></span>Attention weights (bf16)</li>
+        <li><span class="sw" style="--sw: var(--c-exp)"></span>Experts (4-bit and 8-bit)</li>
+        <li><span class="sw" style="--sw: var(--c-head)"></span>Vocabulary matrix (bf16)</li>
+        <li><span class="sw" style="--sw: var(--c-kv)"></span>KV cache</li>
+        <li><span class="sw" style="--sw: var(--c-other)"></span>Router, gates, norms, convolutions</li>
+      </ul>
+      <figcaption>Attention weights are read 48 times per token, once per visit. The KV cache holds the keys and values of earlier tokens: 4 KB per token per visit.</figcaption>
+      <details class="data">
+        <summary>Show as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>What is read</th><th class="num">Per token</th><th>How it adds up</th></tr></thead>
+            <tbody>
+              <tr><td>Attention weights (bf16)</td><td class="num">2.58 GB</td><td>48 visits × 54 MB</td></tr>
+              <tr><td>Experts</td><td class="num">1.84 GB</td><td>44 visits × 8 × 4.5 MB (NVFP4) + 4 visits × 8 × 8.2 MB (MXFP8)</td></tr>
+              <tr><td>Vocabulary matrix (bf16)</td><td class="num">0.92 GB</td><td>200,058 × 2,304 × 2 bytes</td></tr>
+              <tr><td>Router, gates, norms, convolutions</td><td class="num">≈ 0.1 GB</td><td></td></tr>
+              <tr><td>KV cache at context 128 / 32k</td><td class="num">≈ 0 / 1.24 GB</td><td>8 global visits read 1.07 GB at 32k; the 40 sliding-window visits 0.17 GB</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+    <div class="prose">
+      <p>Almost half the bytes are bf16 attention weights: 54 MB per visit, read 48 times. Experts look huge on disk, but each visit reads only 8 of the 128, at 4 bits, 4.5 MB each. The KV cache barely registers at short context. At 32k tokens the 8 global-attention visits read 1.07 GB of it, which matches the measured slowdown from 48.2 to 57.3 ms.</p>
+    </div>
+    <figure class="fig">
+      <p class="fig-title">Where the 48.2 ms go <span>estimate</span></p>
+      <div class="stacks">
+        <div class="stack-row">
+          <span class="lbl">One token<small>48.2 ms</small></span>
+          <div class="stack" style="--w: 100%" role="img" aria-label="Estimated: attention weights about 21 ms, experts about 15 ms, LM head about 7 ms, waiting and glue about 5 ms">
+            <span class="s attn" style="--v: 20.6" tabindex="0" data-tip-value="≈ 21 ms" data-tip-label="Streaming 2.58 GB of attention weights at about 125 GB/s"><span class="s-lab">≈ 21 ms</span></span>
+            <span class="s exp" style="--v: 15.3" tabindex="0" data-tip-value="≈ 15 ms" data-tip-label="Streaming 1.84 GB of experts at about 120 GB/s"><span class="s-lab">≈ 15 ms</span></span>
+            <span class="s head" style="--v: 7.4" tabindex="0" data-tip-value="≈ 7 ms" data-tip-label="Streaming the 0.92 GB vocabulary matrix at about 125 GB/s"><span class="s-lab">≈ 7 ms</span></span>
+            <span class="s gap" style="--v: 4.9" tabindex="0" data-tip-value="≈ 5 ms" data-tip-label="Waiting between dependent kernels, plus small glue kernels"><span class="s-lab">≈ 5 ms</span></span>
+          </div>
+        </div>
+      </div>
+      <ul class="legend">
+        <li><span class="sw" style="--sw: var(--c-attn)"></span>Attention weights</li>
+        <li><span class="sw" style="--sw: var(--c-exp)"></span>Experts</li>
+        <li><span class="sw" style="--sw: var(--c-head)"></span>LM head</li>
+        <li><span class="sw" style="--sw: var(--c-dim)"></span>Waiting between kernels, glue</li>
+      </ul>
+      <figcaption>Estimated as bytes ÷ the bandwidth each kernel family reaches on its own (120–128 GB/s). The grey segment is what remains of the measured 48.2 ms: the gaps while each kernel waits for the one before it, plus the small glue kernels.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Kernels</p>
+      <h2>One layer visit, kernel by kernel</h2>
+    </div>
+    <div class="prose">
+      <p>A GPU kernel is a small program that thousands of GPU threads run at the same time. MLX, Apple's array library, ships with ready-made kernels, and <code>mx.fast.metal_kernel</code> lets us write our own in Metal, Apple's GPU language, from inside Python.</p>
+      <p>inkference_fast runs about 20 kernels per layer visit. Each one needs the previous one's result, so they form a chain. Here is the chain for one visit of a 4-bit, sliding-window layer, with how much each kernel reads.</p>
+    </div>
+    <figure class="fig">
+      <p class="fig-title">The kernel chain of one visit <span>layer 7, short context</span></p>
+      <ol class="chain">
+        <li class="grp">Attention half</li>
+        <li class="glue"><span class="k-n">1</span><div class="k-body"><code>mix_norm</code><p>Mix the residual blocks with this layer's learned query, then RMS-normalize. One launch instead of about 12 operations and 3 norms.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="attn"><span class="k-n">2</span><div class="k-body"><code>gemv</code><p>All input projections in one launch: queries, keys, values, position queries, output gate and sink, stacked at load into one 8,600 × 2,304 matrix.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 99%"></i></span><span class="mb-v">39.6 MB</span></div></li>
+        <li class="attn"><span class="k-n">3</span><div class="k-body"><code>short_conv</code><span class="x">× 2</span><p>4-tap convolutions over the last few keys and values. In global layers the taps get extra weights computed from each token.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="attn"><span class="k-n">4</span><div class="k-body"><code>attention_prep</code><p>Clip queries, keys and position queries to a maximum length, scale them for long contexts in global layers, normalize the values.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="mlx"><span class="k-n">5</span><div class="k-body"><code>cache write</code><span class="x">× 2</span><p>Store this token's key and value in the preallocated cache, in place. These two are MLX slice updates, not custom kernels.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="attn"><span class="k-n">6</span><div class="k-body"><code>relative_attention_decode</code><p>Score the cached keys in parallel splits of 32 keys, with the position bias computed on the fly.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 1%"></i></span><span class="mb-v">4 KB per cached token</span></div></li>
+        <li class="attn"><span class="k-n">7</span><div class="k-body"><code>attention_merge</code><p>Combine the splits and apply the sigmoid output gate.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="attn"><span class="k-n">8</span><div class="k-body"><code>gemv</code><p>Output projection, a 2,304 × 3,072 matrix.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 35.5%"></i></span><span class="mb-v">14.2 MB</span></div></li>
+        <li class="glue"><span class="k-n">9</span><div class="k-body"><code>short_conv_residual</code><p>4-tap convolution on the attention output, added to the residual stream.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="grp">Expert half</li>
+        <li class="glue"><span class="k-n">10</span><div class="k-body"><code>mix_norm</code><p>Mix and normalize again, this time for the experts.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="exp"><span class="k-n">11</span><div class="k-body"><code>gemv</code><span class="x">router</span><p>Score all 128 experts in fp32, always summing in the same order.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 1.5%"></i></span><span class="mb-v">0.6 MB</span></div></li>
+        <li class="exp"><span class="k-n">12</span><div class="k-body"><code>route_topk</code><p>Pick the best 8 experts and their weights.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="exp"><span class="k-n">13</span><div class="k-body"><code>nvfp4_quantize</code><p>Round the 2,304 expert inputs to 4 bits (4-over-6, explained below).</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="exp"><span class="k-n">14</span><div class="k-body"><code>expert_qmv_nvfp4</code><p>Gate and up projections of the 8 chosen experts: 4-bit weights times 4-bit inputs.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 59.8%"></i></span><span class="mb-v">23.9 MB</span></div></li>
+        <li class="exp"><span class="k-n">15</span><div class="k-body"><code>swiglu_quantize_nvfp4</code><p>Softcapped SwiGLU and routing weight, then round to 4 bits again for the down projection.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="exp"><span class="k-n">16</span><div class="k-body"><code>expert_qmv_nvfp4</code><p>Down projections of the 8 experts.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 29.8%"></i></span><span class="mb-v">11.9 MB</span></div></li>
+        <li class="exp"><span class="k-n">17</span><div class="k-body"><code>expert_sum_nvfp4</code><p>Scale, round and add the 8 expert outputs.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+        <li class="glue"><span class="k-n">18</span><div class="k-body"><code>short_conv_residual</code><p>4-tap convolution on the expert output, added to the residual stream.</p></div><div class="k-bytes"><span class="mbt"><i style="--w: 0%"></i></span><span class="mb-v zero">≈ 0</span></div></li>
+      </ol>
+      <figcaption>On loop passes 2 and 3, steps 1 and 10 also run the two message-gate kernels. Layers 20–23 use MLX's <code>gather_qmm</code> for steps 14 and 16 and 8-bit versions of steps 13, 15 and 17. After the 48th visit, one more <code>mix_norm</code> combines the blocks and the LM head picks the token.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="tricks">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Tricks</p>
+      <h2>What made it fast</h2>
+    </div>
+    <div class="prose">
+      <p>Step 1 was a straight port of Ollama's code: correct, readable and 88 ms per token. Here is how the 40 ms came off, milestone by milestone, followed by the tricks one at a time.</p>
+    </div>
+    <figure class="fig">
+      <p class="fig-title">Decode time after each milestone <span>ms per token at context 128, lower is faster</span></p>
+      <div class="hb" role="group" aria-label="Decode time after each milestone">
+        <div class="hb-row hb-head" aria-hidden="true"><span></span><span class="hb-track"><span class="hb-line-label" style="--x: 40%">bandwidth floor 36 ms</span></span><span></span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="88.0 ms" data-tip-label="inkference_ref, the step-1 reference"><span class="hb-label"><span class="tag">step 1</span>Reference engine</span><span class="hb-track"><span class="hb-bar" style="--w: 97.78%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">88.0</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="61.1 ms" data-tip-label="M1"><span class="hb-label"><span class="tag">M1</span>Fused quantizers, routing kernel, bf16 LM head with argmax, pipelined loop</span><span class="hb-track"><span class="hb-bar" style="--w: 67.89%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">61.1</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="59.3 ms" data-tip-label="M2"><span class="hb-label"><span class="tag">M2</span>Fused expert epilogues</span><span class="hb-track"><span class="hb-bar" style="--w: 65.89%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">59.3</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="58.0 ms" data-tip-label="M3"><span class="hb-label"><span class="tag">M3</span>One input GEMV, split-key attention, in-place KV cache</span><span class="hb-track"><span class="hb-bar" style="--w: 64.44%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">58.0</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="57.0 ms" data-tip-label="M3"><span class="hb-label"><span class="tag">M3</span>Fused residual glue</span><span class="hb-track"><span class="hb-bar" style="--w: 63.33%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">57.0</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="≈ 53.6 ms" data-tip-label="M3, measured during development"><span class="hb-label"><span class="tag">M3</span>Attention splits of 32 keys instead of 256</span><span class="hb-track"><span class="hb-bar" style="--w: 59.56%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">≈ 53.6</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="52.1 ms" data-tip-label="M3"><span class="hb-label"><span class="tag">M3</span>Custom 4-bit expert matvec</span><span class="hb-track"><span class="hb-bar" style="--w: 57.89%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">52.1</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="≈ 49.4 ms" data-tip-label="M3, measured during development"><span class="hb-label"><span class="tag">M3</span>Message gates spread over many threadgroups</span><span class="hb-track"><span class="hb-bar" style="--w: 54.89%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">≈ 49.4</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="48.7 ms" data-tip-label="M4"><span class="hb-label"><span class="tag">M4</span>Decode attention keeps 8 keys in flight</span><span class="hb-track"><span class="hb-bar" style="--w: 54.11%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">48.7</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="48.8–49.2 ms" data-tip-label="M5, within run-to-run noise"><span class="hb-label"><span class="tag">M5</span>Batch-invariant router and splits</span><span class="hb-track"><span class="hb-bar" style="--w: 54.44%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">≈ 49.0</span></div>
+        <div class="hb-row" tabindex="0" data-tip-value="48.2 ms" data-tip-label="M5, the current engine"><span class="hb-label"><span class="tag">M5</span>670 needless launches removed</span><span class="hb-track"><span class="hb-bar ours" style="--w: 53.56%"></span><span class="hb-line" style="--x: 40%"></span></span><span class="hb-val">48.2</span></div>
+      </div>
+      <figcaption>Values marked ≈ were measured during development and not saved. M1 to M5 are the milestones of the step-2 plan.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <h3 id="fusion">Fewer, bigger kernels</h3>
+      <p>The reference expressed one visit as about 100 small MLX operations. Each operation launches a kernel that reads its inputs from memory and writes its result back. A kernel that depends on the one before it also has to wait for it to finish, about 9 µs per launch in MLX.</p>
+      <p>Fusing merges a run of operations into one kernel that keeps the intermediate values in registers:</p>
+    </div>
+    <figure class="fig">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fused kernel</th><th>Replaces</th></tr></thead>
+          <tbody>
+            <tr><td><code>nvfp4_quantize</code></td><td>about 30 operations of the 4-over-6 quantizer (19–36× faster at prefill sizes)</td></tr>
+            <tr><td><code>gemv</code></td><td>7 separate projection matmuls per visit</td></tr>
+            <tr><td><code>mix_norm</code></td><td>about 12 operations of the residual mix, plus up to 3 RMSNorms</td></tr>
+            <tr><td><code>swiglu_quantize_nvfp4</code></td><td>about 16 operations: scales, roundings, SwiGLU, routing weight, quantization</td></tr>
+            <tr><td><code>route_topk</code></td><td>about 9 operations: sigmoid, bias, top 8, normalization</td></tr>
+            <tr><td><code>short_conv</code></td><td>about 8 operations per convolution, 4 convolutions per visit</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <div class="prose">
+      <p>The last milestone taught a lesson. Removing 670 launches that nothing depended on saved only 0.4 ms, because independent launches overlap almost for free. What costs time is the length of the dependent chain, which is still about 976 kernels per token.</p>
+
+      <h3 id="gemv">One matrix-vector kernel for all input projections</h3>
+      <p>Decoding multiplies weight matrices by a single vector, an operation called GEMV. Each weight is used once, so the kernel's whole job is to stream the matrix at full speed. At load time the engine stacks a layer's input matrices into one matrix of about 8,600 × 2,304, so a visit reads 40 MB in a single launch.</p>
+    </div>
+    <figure class="fig">
+      <div class="diagram">
+        <svg viewBox="0 0 720 262" role="img" aria-label="One SIMD group of 32 threads computes 4 rows of the weight matrix. In each of 9 steps the 32 threads read 512 contiguous bytes of every row, and at the end simd_sum adds their partial sums into one output per row.">
+          <defs>
+            <marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+          </defs>
+          <text x="110" y="30" text-anchor="end">input x</text>
+          <text x="110" y="44" text-anchor="end" class="m mut">2,304 values</text>
+          <text x="146" y="13" text-anchor="middle" class="m mut">step 1 of 9</text>
+          <rect x="120" y="20" width="52" height="16" rx="2" class="hl-soft"/>
+          <rect x="174" y="20" width="52" height="16" rx="2" class="cellr"/>
+          <rect x="228" y="20" width="52" height="16" rx="2" class="cellr"/>
+          <rect x="282" y="20" width="52" height="16" rx="2" class="cellr"/>
+          <rect x="336" y="20" width="52" height="16" rx="2" class="cellr"/>
+          <rect x="390" y="20" width="52" height="16" rx="2" class="cellr"/>
+          <rect x="444" y="20" width="52" height="16" rx="2" class="cellr"/>
+          <rect x="498" y="20" width="52" height="16" rx="2" class="cellr"/>
+          <rect x="552" y="20" width="52" height="16" rx="2" class="cellr"/>
+          <line x1="146" y1="38" x2="146" y2="62" class="arr" marker-end="url(#ah1)"/>
+          <text x="160" y="54" class="m mut">the same 256 inputs serve all 4 rows</text>
+
+          <text x="110" y="79" text-anchor="end" class="m">row 1</text>
+          <text x="110" y="105" text-anchor="end" class="m">row 2</text>
+          <text x="110" y="131" text-anchor="end" class="m">row 3</text>
+          <text x="110" y="157" text-anchor="end" class="m">row 4</text>
+          <g>
+            <rect x="120" y="66" width="52" height="18" rx="2" class="hl"/><rect x="174" y="66" width="52" height="18" rx="2" class="cellr"/><rect x="228" y="66" width="52" height="18" rx="2" class="cellr"/><rect x="282" y="66" width="52" height="18" rx="2" class="cellr"/><rect x="336" y="66" width="52" height="18" rx="2" class="cellr"/><rect x="390" y="66" width="52" height="18" rx="2" class="cellr"/><rect x="444" y="66" width="52" height="18" rx="2" class="cellr"/><rect x="498" y="66" width="52" height="18" rx="2" class="cellr"/><rect x="552" y="66" width="52" height="18" rx="2" class="cellr"/>
+            <rect x="120" y="92" width="52" height="18" rx="2" class="hl"/><rect x="174" y="92" width="52" height="18" rx="2" class="cellr"/><rect x="228" y="92" width="52" height="18" rx="2" class="cellr"/><rect x="282" y="92" width="52" height="18" rx="2" class="cellr"/><rect x="336" y="92" width="52" height="18" rx="2" class="cellr"/><rect x="390" y="92" width="52" height="18" rx="2" class="cellr"/><rect x="444" y="92" width="52" height="18" rx="2" class="cellr"/><rect x="498" y="92" width="52" height="18" rx="2" class="cellr"/><rect x="552" y="92" width="52" height="18" rx="2" class="cellr"/>
+            <rect x="120" y="118" width="52" height="18" rx="2" class="hl"/><rect x="174" y="118" width="52" height="18" rx="2" class="cellr"/><rect x="228" y="118" width="52" height="18" rx="2" class="cellr"/><rect x="282" y="118" width="52" height="18" rx="2" class="cellr"/><rect x="336" y="118" width="52" height="18" rx="2" class="cellr"/><rect x="390" y="118" width="52" height="18" rx="2" class="cellr"/><rect x="444" y="118" width="52" height="18" rx="2" class="cellr"/><rect x="498" y="118" width="52" height="18" rx="2" class="cellr"/><rect x="552" y="118" width="52" height="18" rx="2" class="cellr"/>
+            <rect x="120" y="144" width="52" height="18" rx="2" class="hl"/><rect x="174" y="144" width="52" height="18" rx="2" class="cellr"/><rect x="228" y="144" width="52" height="18" rx="2" class="cellr"/><rect x="282" y="144" width="52" height="18" rx="2" class="cellr"/><rect x="336" y="144" width="52" height="18" rx="2" class="cellr"/><rect x="390" y="144" width="52" height="18" rx="2" class="cellr"/><rect x="444" y="144" width="52" height="18" rx="2" class="cellr"/><rect x="498" y="144" width="52" height="18" rx="2" class="cellr"/><rect x="552" y="144" width="52" height="18" rx="2" class="cellr"/>
+          </g>
+          <text x="652" y="56" text-anchor="middle" class="m mut">simd_sum</text>
+          <line x1="608" y1="75" x2="638" y2="75" class="arr" marker-end="url(#ah1)"/>
+          <line x1="608" y1="101" x2="638" y2="101" class="arr" marker-end="url(#ah1)"/>
+          <line x1="608" y1="127" x2="638" y2="127" class="arr" marker-end="url(#ah1)"/>
+          <line x1="608" y1="153" x2="638" y2="153" class="arr" marker-end="url(#ah1)"/>
+          <circle cx="652" cy="75" r="11" class="box"/><text x="652" y="79" text-anchor="middle">Σ</text>
+          <circle cx="652" cy="101" r="11" class="box"/><text x="652" y="105" text-anchor="middle">Σ</text>
+          <circle cx="652" cy="127" r="11" class="box"/><text x="652" y="131" text-anchor="middle">Σ</text>
+          <circle cx="652" cy="153" r="11" class="box"/><text x="652" y="157" text-anchor="middle">Σ</text>
+          <text x="672" y="79" class="m">out</text>
+          <text x="672" y="105" class="m">out</text>
+          <text x="672" y="131" class="m">out</text>
+          <text x="672" y="157" class="m">out</text>
+
+          <line x1="120" y1="164" x2="120" y2="194" class="ln"/>
+          <line x1="172" y1="164" x2="599" y2="194" class="ln"/>
+          <text x="110" y="208" text-anchor="end" class="m mut">one step,</text>
+          <text x="110" y="222" text-anchor="end" class="m mut">one row</text>
+          <g>
+            <rect x="120" y="196" width="14" height="22" rx="2" class="hl"/><rect x="135" y="196" width="14" height="22" rx="2" class="hl"/><rect x="150" y="196" width="14" height="22" rx="2" class="hl"/><rect x="165" y="196" width="14" height="22" rx="2" class="hl"/><rect x="180" y="196" width="14" height="22" rx="2" class="hl"/><rect x="195" y="196" width="14" height="22" rx="2" class="hl"/><rect x="210" y="196" width="14" height="22" rx="2" class="hl"/><rect x="225" y="196" width="14" height="22" rx="2" class="hl"/>
+            <rect x="240" y="196" width="14" height="22" rx="2" class="hl"/><rect x="255" y="196" width="14" height="22" rx="2" class="hl"/><rect x="270" y="196" width="14" height="22" rx="2" class="hl"/><rect x="285" y="196" width="14" height="22" rx="2" class="hl"/><rect x="300" y="196" width="14" height="22" rx="2" class="hl"/><rect x="315" y="196" width="14" height="22" rx="2" class="hl"/><rect x="330" y="196" width="14" height="22" rx="2" class="hl"/><rect x="345" y="196" width="14" height="22" rx="2" class="hl"/>
+            <rect x="360" y="196" width="14" height="22" rx="2" class="hl"/><rect x="375" y="196" width="14" height="22" rx="2" class="hl"/><rect x="390" y="196" width="14" height="22" rx="2" class="hl"/><rect x="405" y="196" width="14" height="22" rx="2" class="hl"/><rect x="420" y="196" width="14" height="22" rx="2" class="hl"/><rect x="435" y="196" width="14" height="22" rx="2" class="hl"/><rect x="450" y="196" width="14" height="22" rx="2" class="hl"/><rect x="465" y="196" width="14" height="22" rx="2" class="hl"/>
+            <rect x="480" y="196" width="14" height="22" rx="2" class="hl"/><rect x="495" y="196" width="14" height="22" rx="2" class="hl"/><rect x="510" y="196" width="14" height="22" rx="2" class="hl"/><rect x="525" y="196" width="14" height="22" rx="2" class="hl"/><rect x="540" y="196" width="14" height="22" rx="2" class="hl"/><rect x="555" y="196" width="14" height="22" rx="2" class="hl"/><rect x="570" y="196" width="14" height="22" rx="2" class="hl"/><rect x="585" y="196" width="14" height="22" rx="2" class="hl"/>
+          </g>
+          <text x="127" y="236" text-anchor="middle" class="m mut">lane 0</text>
+          <text x="592" y="236" text-anchor="middle" class="m mut">lane 31</text>
+          <text x="360" y="236" text-anchor="middle" class="m">32 lanes × 8 weights × 2 bytes</text>
+          <text x="360" y="252" text-anchor="middle" class="m mut">= 512 contiguous bytes per step</text>
+        </svg>
+      </div>
+      <figcaption>A SIMD group is 32 GPU threads (lanes) that run in lockstep. One SIMD group computes 4 output rows. In each of 9 steps every lane loads 8 neighbouring weights in one 16-byte read, so the group reads 512 contiguous bytes per row, the access pattern memory serves fastest. Each lane keeps its own partial sum, and <code>simd_sum</code> adds the 32 partial sums at the end. 8 SIMD groups form a threadgroup of 32 rows.</figcaption>
+    </figure>
+    <div class="prose">
+      <ul>
+        <li><strong>Free conversion.</strong> A bf16 number is the top half of an fp32 number, so shifting its bits left by 16 gives the fp32 value without a conversion instruction.</li>
+        <li><strong>fp32 sums.</strong> Products are added up in fp32 and rounded once at the end.</li>
+        <li><strong>Up to 8 inputs per weight read.</strong> The kernel takes up to 8 input rows and reuses every weight it loads for all of them. That is what will make checking 8 drafted tokens almost as cheap as decoding one.</li>
+        <li><strong>The same answer for 1 or 8 rows.</strong> Every output is summed in the same order whatever the row count.</li>
+      </ul>
+      <p>The kernel streams at 120–128 GB/s. The separate MLX matmuls it replaced reached about 96 GB/s.</p>
+
+      <h3 id="fp4">4-bit experts, decoded with bit tricks</h3>
+      <p>NVFP4 stores each weight in 4 bits: 1 sign bit, 2 exponent bits and 1 mantissa bit, a layout called E2M1. That allows only 16 values: 0, ±0.5, ±1, ±1.5, ±2, ±3, ±4 and ±6. Every 16 weights share an 8-bit scale (E4M3), and each expert has one more scale of its own. An expert's gate, up and down matrices take 4.5 MB.</p>
+      <p>Before multiplying, the GPU has to turn 4 bits into a number. Lookup tables and branches are slow on a GPU, so the kernel uses a trick from Ollama. It shifts the 4 bits straight into the bit pattern of a 16-bit float (fp16), reads that as a float, and multiplies by 2<sup>14</sup> to fix the exponent. Pick a code to watch it work.</p>
+    </div>
+    <figure class="fig">
+      <p class="fig-title">Decoding one 4-bit weight <span>((b &amp; 8) &lt;&lt; 12) | ((b &amp; 7) &lt;&lt; 9), read as fp16, × 16,384</span></p>
+      <div class="nib-pick" id="nib-pick" role="group" aria-label="Pick a 4-bit code"></div>
+      <div class="nib-rows">
+        <div class="nib-row"><span class="nib-k">4-bit code<br>sign · exponent · mantissa</span><span class="bits" id="nib-src"></span></div>
+        <div class="nib-row"><span class="nib-k">placed into fp16 bits <code id="nib-hex">0x0A00</code></span><span class="bits" id="nib-half"></span></div>
+        <div class="nib-row"><span class="nib-k">value</span><span class="nib-val" id="nib-val">read as fp16: 1.5 × 2<sup>−13</sup> · × 16,384 (2<sup>14</sup>) = <strong>3</strong></span></div>
+      </div>
+      <figcaption>The sign bit lands on fp16's sign bit (bit 15). The exponent and mantissa bits land on the lowest exponent bits and the top mantissa bit (bits 11, 10 and 9). The same idea decodes the 8-bit scales: shift the 7 magnitude bits left by 7 and multiply by 2<sup>8</sup>.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>With this decoding, the expert kernel streams weights at about 120 GB/s, against about 105 GB/s for MLX's built-in <code>gather_qmm</code>, and its results are bit-identical.</p>
+
+      <h3 id="w4a4">Rounding the inputs too: 4-over-6</h3>
+      <p>The model was trained with its expert inputs rounded to NVFP4 as well: 4-bit weights and 4-bit activations, or W4A4. A faithful engine has to round them the same way. Strata skips this step. We keep it, at the cost of two small kernels per visit.</p>
+      <p>Each block of 16 values gets its own scale. The usual choice maps the block's largest value to 6, the top of the grid. Inkling's recipe, called 4-over-6, also tries mapping it to 4, where the grid is finer near the top, and keeps whichever choice reproduces the 16 values with less total error.</p>
+    </div>
+    <figure class="fig">
+      <p class="fig-title">Choosing a scale for one block of 16 values</p>
+      <div class="q46">
+        <div class="btn-row" id="q46-btns" role="group" aria-label="Choose a block of values">
+          <button type="button" class="btn" data-preset="example" aria-pressed="true">Example block</button>
+          <button type="button" class="btn" data-preset="random" aria-pressed="false">Random block</button>
+          <button type="button" class="btn" data-preset="outlier" aria-pressed="false">One outlier</button>
+          <button type="button" class="btn" data-preset="top" aria-pressed="false">Crowded near the top</button>
+        </div>
+        <p class="q46-values" id="q46-values" aria-label="The 16 values of the block"></p>
+        <div class="q46-plot"><svg id="q46-svg" role="img" aria-label="Two number lines comparing the two scales for this block"></svg></div>
+        <p class="q46-result" id="q46-result"></p>
+      </div>
+      <figcaption>Each dot is one value's magnitude, and its line shows where rounding moves it. The ticks are the grid values 0 to 6 after scaling; signs are kept separately. For a block on its own this is exactly the kernel's math. In a full row of 2,304 values, each block's scale is also rounded to 8 bits.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <h3 id="attention">Attention without the big matrix</h3>
+      <p>The reference built the position bias as a full matrix of heads × queries × keys, then called MLX's attention. The decode kernel never builds that matrix:</p>
+      <ul>
+        <li><strong>Bias on the fly.</strong> The bias for distance d is the dot product of a head's 16-number position query with column d of a 16 × 1,024 table. Each threadgroup computes only the distances its keys need, in fast on-chip memory.</li>
+        <li><strong>Split the keys.</strong> One query alone would leave most of the GPU idle. The kernel cuts the keys into splits of 32 (up to 64 splits), runs every split in its own threadgroup, and merges the results. Going from 256 to 32 keys per split saved about 4 ms per token.</li>
+        <li><strong>Read each key once.</strong> Three query heads share every key/value head, so one threadgroup serves all three.</li>
+        <li><strong>Keep 8 keys in flight.</strong> Each SIMD group issues the loads for 8 keys before using any of them. That raised key/value streaming from about 72 to 128 GB/s at 32k context.</li>
+      </ul>
+    </div>
+    <figure class="fig">
+      <div class="diagram">
+        <svg viewBox="0 0 720 300" role="img" aria-label="The keys one query can see are cut into splits of 32. Each split runs in its own threadgroup and produces a running softmax state. attention_merge combines the states, applies the output gate and produces the head's output.">
+          <defs>
+            <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+          </defs>
+          <text x="40" y="17" class="mut">keys this query can see: 1,024 in a sliding-window layer</text>
+          <rect x="40" y="26" width="92" height="26" rx="3" class="box2"/><text x="86" y="43" text-anchor="middle" class="m">0–31</text>
+          <rect x="138" y="26" width="92" height="26" rx="3" class="box2"/><text x="184" y="43" text-anchor="middle" class="m">32–63</text>
+          <rect x="236" y="26" width="92" height="26" rx="3" class="box2"/><text x="282" y="43" text-anchor="middle" class="m">64–95</text>
+          <text x="360" y="44" text-anchor="middle" class="mut">…</text>
+          <rect x="392" y="26" width="92" height="26" rx="3" class="box2"/><text x="438" y="43" text-anchor="middle" class="m">928–959</text>
+          <rect x="490" y="26" width="92" height="26" rx="3" class="box2"/><text x="536" y="43" text-anchor="middle" class="m">960–991</text>
+          <rect x="588" y="26" width="92" height="26" rx="3" class="box2"/><text x="634" y="43" text-anchor="middle" class="m">992–1023</text>
+
+          <line x1="86" y1="54" x2="86" y2="94" class="arr" marker-end="url(#ah2)"/>
+          <line x1="184" y1="54" x2="184" y2="94" class="arr" marker-end="url(#ah2)"/>
+          <line x1="282" y1="54" x2="282" y2="94" class="arr" marker-end="url(#ah2)"/>
+          <line x1="438" y1="54" x2="438" y2="94" class="arr" marker-end="url(#ah2)"/>
+          <line x1="536" y1="54" x2="536" y2="94" class="arr" marker-end="url(#ah2)"/>
+          <line x1="634" y1="54" x2="634" y2="94" class="arr" marker-end="url(#ah2)"/>
+          <text x="96" y="78" class="m mut">score + bias</text>
+
+          <rect x="40" y="98" width="92" height="58" rx="4" class="box"/><text x="86" y="118" text-anchor="middle" class="b">split 1</text><text x="86" y="135" text-anchor="middle" class="m mut">m · l · acc</text><text x="86" y="150" text-anchor="middle" class="m mut">+ sink score</text>
+          <rect x="138" y="98" width="92" height="58" rx="4" class="box"/><text x="184" y="118" text-anchor="middle" class="b">split 2</text><text x="184" y="135" text-anchor="middle" class="m mut">m · l · acc</text>
+          <rect x="236" y="98" width="92" height="58" rx="4" class="box"/><text x="282" y="118" text-anchor="middle" class="b">split 3</text><text x="282" y="135" text-anchor="middle" class="m mut">m · l · acc</text>
+          <text x="360" y="131" text-anchor="middle" class="mut">…</text>
+          <rect x="392" y="98" width="92" height="58" rx="4" class="box"/><text x="438" y="118" text-anchor="middle" class="b">split 30</text><text x="438" y="135" text-anchor="middle" class="m mut">m · l · acc</text>
+          <rect x="490" y="98" width="92" height="58" rx="4" class="box"/><text x="536" y="118" text-anchor="middle" class="b">split 31</text><text x="536" y="135" text-anchor="middle" class="m mut">m · l · acc</text>
+          <rect x="588" y="98" width="92" height="58" rx="4" class="box"/><text x="634" y="118" text-anchor="middle" class="b">split 32</text><text x="634" y="135" text-anchor="middle" class="m mut">m · l · acc</text>
+
+          <line x1="86" y1="158" x2="296" y2="204" class="arr" marker-end="url(#ah2)"/>
+          <line x1="184" y1="158" x2="322" y2="204" class="arr" marker-end="url(#ah2)"/>
+          <line x1="282" y1="158" x2="346" y2="204" class="arr" marker-end="url(#ah2)"/>
+          <line x1="438" y1="158" x2="374" y2="204" class="arr" marker-end="url(#ah2)"/>
+          <line x1="536" y1="158" x2="398" y2="204" class="arr" marker-end="url(#ah2)"/>
+          <line x1="634" y1="158" x2="424" y2="204" class="arr" marker-end="url(#ah2)"/>
+
+          <rect x="250" y="208" width="220" height="46" rx="4" class="box"/>
+          <text x="360" y="227" text-anchor="middle" class="m b">attention_merge</text>
+          <text x="360" y="244" text-anchor="middle" class="m mut">rescale · add · divide · × gate</text>
+          <line x1="360" y1="256" x2="360" y2="278" class="arr" marker-end="url(#ah2)"/>
+          <text x="360" y="294" text-anchor="middle">this head's output, 128 values</text>
+        </svg>
+      </div>
+      <figcaption>Every split runs in its own threadgroup, all at the same time. Each one keeps a running softmax: the largest score so far (m), the sum of exponentials (l) and the weighted sum of values (acc). The merge rescales every split to the common maximum, adds them and divides. The attention sink enters split 1 as an extra score with nothing attached, so it can absorb attention without adding to the output.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Keys and values live in preallocated bf16 buffers that are written in place. Sliding-window layers use a ring of 1,024 + 512 slots, so a 512-token prefill chunk never overwrites a key that an earlier query in the same chunk still needs.</p>
+
+      <h3 id="pipeline">Hiding Python</h3>
+      <p>MLX is lazy. Python code builds a graph of operations, and nothing runs until a result is needed. Building one decode step's graph takes about 10 ms of Python. The engine builds step N+1's graph before it reads step N's token, passing the token along as a GPU value that doesn't exist yet. The GPU always has the next step waiting.</p>
+    </div>
+    <figure class="fig">
+      <div class="diagram">
+        <svg viewBox="0 0 720 222" role="img" aria-label="Before: the GPU sits idle while Python builds each step. After: Python builds the next step while the GPU runs the current one, so the GPU runs steps back to back.">
+          <text x="4" y="14" class="b">Before</text><text x="56" y="14" class="mut">build a step, then run it</text>
+          <text x="100" y="41" text-anchor="end" class="m">Python</text>
+          <text x="100" y="69" text-anchor="end" class="m">GPU</text>
+          <rect x="110" y="26" width="40" height="22" rx="3" class="build"/><text x="130" y="41" text-anchor="middle" class="m on">build</text>
+          <rect x="342" y="26" width="40" height="22" rx="3" class="build"/><text x="362" y="41" text-anchor="middle" class="m on">build</text>
+          <rect x="574" y="26" width="40" height="22" rx="3" class="build"/><text x="594" y="41" text-anchor="middle" class="m on">build</text>
+          <rect x="110.5" y="54.5" width="39" height="21" rx="3" class="idle"/><text x="130" y="69" text-anchor="middle" class="m mut">idle</text>
+          <rect x="150" y="54" width="192" height="22" rx="3" class="run"/><text x="246" y="69" text-anchor="middle" class="m on">run step 1</text>
+          <rect x="342.5" y="54.5" width="39" height="21" rx="3" class="idle"/><text x="362" y="69" text-anchor="middle" class="m mut">idle</text>
+          <rect x="382" y="54" width="192" height="22" rx="3" class="run"/><text x="478" y="69" text-anchor="middle" class="m on">run step 2</text>
+          <rect x="574.5" y="54.5" width="39" height="21" rx="3" class="idle"/><text x="594" y="69" text-anchor="middle" class="m mut">idle</text>
+          <rect x="614" y="54" width="96" height="22" rx="3" class="run"/><text x="662" y="69" text-anchor="middle" class="m on">step 3</text>
+
+          <text x="4" y="110" class="b">After</text><text x="48" y="110" class="mut">build the next step while the GPU runs this one</text>
+          <text x="100" y="137" text-anchor="end" class="m">Python</text>
+          <text x="100" y="165" text-anchor="end" class="m">GPU</text>
+          <rect x="110" y="122" width="40" height="22" rx="3" class="build"/><text x="130" y="137" text-anchor="middle" class="m on">build</text>
+          <rect x="151" y="122" width="40" height="22" rx="3" class="build"/><text x="171" y="137" text-anchor="middle" class="m on">build</text>
+          <rect x="342" y="122" width="40" height="22" rx="3" class="build"/><text x="362" y="137" text-anchor="middle" class="m on">build</text>
+          <rect x="534" y="122" width="40" height="22" rx="3" class="build"/><text x="554" y="137" text-anchor="middle" class="m on">build</text>
+          <rect x="110.5" y="150.5" width="39" height="21" rx="3" class="idle"/><text x="130" y="165" text-anchor="middle" class="m mut">idle</text>
+          <rect x="150" y="150" width="191" height="22" rx="3" class="run"/><text x="246" y="165" text-anchor="middle" class="m on">run step 1</text>
+          <rect x="342" y="150" width="191" height="22" rx="3" class="run"/><text x="438" y="165" text-anchor="middle" class="m on">run step 2</text>
+          <rect x="534" y="150" width="176" height="22" rx="3" class="run"/><text x="622" y="165" text-anchor="middle" class="m on">run step 3</text>
+
+          <line x1="110" y1="190" x2="710" y2="190" class="axis"/>
+          <line x1="110" y1="190" x2="110" y2="195" class="axis"/><line x1="310" y1="190" x2="310" y2="195" class="axis"/><line x1="510" y1="190" x2="510" y2="195" class="axis"/><line x1="710" y1="190" x2="710" y2="195" class="axis"/>
+          <text x="110" y="210" text-anchor="middle" class="m mut">0</text>
+          <text x="310" y="210" text-anchor="middle" class="m mut">50</text>
+          <text x="510" y="210" text-anchor="middle" class="m mut">100</text>
+          <text x="710" y="210" text-anchor="end" class="m mut">150 ms</text>
+        </svg>
+      </div>
+      <figcaption>Drawn to scale with about 10 ms of Python per step and 48 ms of GPU work. Before, each token cost both, about 58 ms. After, Python's work hides behind the GPU's.</figcaption>
+    </figure>
+    <div class="prose">
+      <h3 id="head">The LM head picks the token itself</h3>
+      <p>The last step scores all 200,058 vocabulary entries against a 200,058 × 2,304 matrix. The reference kept a 1.84 GB fp32 copy of it. The engine reads the stored bf16 weights (0.92 GB) and still adds up in fp32.</p>
+      <p>For greedy decoding the same kernel also finds the winner. Each threadgroup reports the best of its 32 rows, and a tiny final step picks among the 6,252 candidates. The kernel skips the logit softcap, 30 · tanh(x / 30), because it never changes which value is largest.</p>
+    </div>
+  </div>
+</section>
+
+<section id="prefill">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Prefill</p>
+      <h2>Reading the prompt is a different problem</h2>
+    </div>
+    <div class="prose">
+      <p>Before the first new token, the engine reads the prompt in chunks of 512 tokens. Each weight read now serves 512 tokens, so memory stops being the limit and the work is mostly arithmetic. That calls for a different set of kernels:</p>
+      <ul>
+        <li><strong>Matrix-matrix products.</strong> The projections use MLX's GEMM kernels, which already run well.</li>
+        <li><strong>Experts sorted by expert.</strong> The chunk's 4,096 token-expert pairs are sorted so that each expert's weights are read once per chunk. Ollama sorts only the 4-bit layers. Sorting the 8-bit layers too gave 54% more prefill speed.</li>
+        <li><strong>Flash attention.</strong> A kernel ported from the mlx-lm Inkling port computes the position bias tile by tile instead of building a heads × 512 × context matrix. It is 3.5–4× faster than the reference path.</li>
+      </ul>
+      <p>Prefill went from 132 to 335 tokens per second on a 512-token prompt (327 at 2k, 316 at 8k). Strata is still about 20% faster here, the biggest gap left.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faithful">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Correctness</p>
+      <h2>How we know it is still the same model</h2>
+    </div>
+    <div class="prose">
+      <p>A fast engine is only useful if it computes the same model. Three layers of checks keep it honest:</p>
+      <ol>
+        <li><strong>A frozen oracle.</strong> inkference_ref, the step-1 engine, is a direct port of Ollama's implementation. It is slow on purpose and never changes.</li>
+        <li><strong>Kernel tests.</strong> 55 tests compare each kernel with the reference operation it replaces. The quantizers, convolutions, expert epilogues and expert matvec are bit-identical. The matrix-vector kernels and attention match within bf16 rounding.</li>
+        <li><strong>Whole-model tests.</strong> Against logprobs captured from Ollama on 10 prompts, the engine picks the same top token at 98.0% of positions, with a mean |Δlogprob| of 0.031. All the step-1 targets pass.</li>
+      </ol>
+      <p>Why not bit-identical to other engines? Different kernels add numbers in different orders, which changes the last bits. Inkling rounds its residual stream to bf16 at every layer, which can grow those differences, and when two experts score almost the same, a tiny difference can pick the other one. The reference differs from Ollama by the same amount for the same reason.</p>
+      <p class="note">Every kernel can be switched back to the reference operation for A/B tests with <code>INKFERENCE_FAST_DISABLE</code>: one name, a comma-separated list, or <code>all</code>.</p>
+      <pre><code>.venv/bin/python tools/bench.py --engine fast --contexts 128
+INKFERENCE_FAST_DISABLE=expert_qmv .venv/bin/python tools/bench.py --engine fast --contexts 128</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Step 3</p>
+      <h2>Next: checking several tokens per pass</h2>
+    </div>
+    <div class="prose">
+      <p>Plain decoding can never beat 27.8 tokens per second on this machine. Speculative decoding gets past that by spending one read of the weights on several tokens:</p>
+      <ol>
+        <li>A small drafter guesses the next few tokens. Inkling ships one, called DSpark, inside its checkpoint.</li>
+        <li>The big model runs one pass over all the guessed positions. The matrix-vector kernel reads each weight once for up to 8 rows, so this costs little more than one token. The main extra cost is experts, since different tokens pick different ones.</li>
+        <li>The engine keeps the guesses the big model agrees with, plus the big model's own next token, then throws away the rest and rolls the cache back.</li>
+      </ol>
+    </div>
+    <figure class="fig">
+      <p class="fig-title">One verify pass, worked through</p>
+      <div class="spec">
+        <span class="k">Text so far</span><span class="ctx">The capital of France is</span>
+        <span class="k">Drafter guesses</span><span class="chip">Paris</span><span class="chip">.</span><span class="chip">It</span><span class="chip">has</span><span class="chip empty" aria-hidden="true">·</span>
+        <span class="k">Big model predicts, all in one pass</span><span class="chip ok">Paris ✓</span><span class="chip ok">. ✓</span><span class="chip ok">It ✓</span><span class="chip no">is ✗</span><span class="chip gone">a</span>
+        <span class="k">Kept</span><span class="chip keep">Paris</span><span class="chip keep">.</span><span class="chip keep">It</span><span class="chip keep">is</span><span class="chip empty" aria-hidden="true">·</span>
+      </div>
+      <figcaption>The big model checks each guess against what it would have written itself. It agrees with the first three. At the fourth position it would have written "is", so "is" replaces "has" and the round ends with four new tokens. Its fifth prediction followed the wrong guess, so it is thrown away.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>With greedy decoding this gives exactly the tokens plain decoding would, provided the 8-row pass computes every row bit for bit like a 1-row pass. Step 2 made sure of that. The router now uses our fixed-order matrix-vector kernel, because MLX's matmul picks a different summation order for different row counts. Each attention row also picks its number of splits from its own position. A test checks bit-identity at positions 60, 200, 1,020 and 1,300.</p>
+      <p>Still to build: the drafter, cache rollback, reading each shared expert once across the 8 rows, and a shorter kernel chain. Strata reaches 26.1 tokens per second with its drafter on the same prompts, and that is the number to beat.</p>
+    </div>
+  </div>
+</section>
+
+<section id="code">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Source</p>
+      <h2>Reading the code</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th>What it holds</th></tr></thead>
+        <tbody>
+          <tr><td><code>inkference_fast/model.py</code></td><td>FastModel: loading, the forward pass over 48 visits, the expert path and the pipelined generate loop</td></tr>
+          <tr><td><code>inkference_fast/layer.py</code></td><td>One layer visit with the fused residual glue</td></tr>
+          <tr><td><code>inkference_fast/attention.py</code></td><td>Decode attention through the kernels; prefill attention through flash attention</td></tr>
+          <tr><td><code>inkference_fast/cache.py</code></td><td>In-place KV buffers and the sliding-window ring</td></tr>
+          <tr><td><code>inkference_fast/kernels/gemv.py</code></td><td>The bf16 matrix-vector kernel</td></tr>
+          <tr><td><code>inkference_fast/kernels/experts.py</code></td><td>4-bit expert matvec, SwiGLU and sum epilogues</td></tr>
+          <tr><td><code>inkference_fast/kernels/quant.py</code></td><td>4-over-6 and MXFP8 activation quantizers</td></tr>
+          <tr><td><code>inkference_fast/kernels/attention.py</code></td><td><code>attention_prep</code>, split-key decode attention and the merge</td></tr>
+          <tr><td><code>inkference_fast/kernels/prefill_attention.py</code></td><td>Flash attention for prefill, ported from mlx-lm</td></tr>
+          <tr><td><code>inkference_fast/kernels/glue.py</code></td><td><code>mix_norm</code> and the message gates</td></tr>
+          <tr><td><code>inkference_fast/kernels/routing.py</code></td><td><code>route_topk</code></td></tr>
+          <tr><td><code>inkference_fast/kernels/lm_head.py</code></td><td>LM head logits and the fused argmax</td></tr>
+          <tr><td><code>inkference_fast/kernels/conv.py</code></td><td>Short convolutions, with and without the residual add</td></tr>
+          <tr><td><code>REPORT_step2.md</code></td><td>All the numbers, findings and notes for step 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Words</p>
+      <h2>Glossary</h2>
+    </div>
+    <dl class="gloss">
+      <div><dt>Bandwidth-bound</dt><dd>Limited by how fast memory delivers data, not by arithmetic.</dd></div>
+      <div><dt>bf16, fp16, fp32</dt><dd>16-bit and 32-bit floating-point formats. A bf16 number is the top half of an fp32 number: same range, less precision.</dd></div>
+      <div><dt>Decode, prefill</dt><dd>Producing new tokens one at a time; reading the prompt in large chunks.</dd></div>
+      <div><dt>GEMV, GEMM</dt><dd>Matrix times vector; matrix times matrix.</dd></div>
+      <div><dt>Kernel</dt><dd>A program that runs on the GPU. Each launch runs it across a grid of threadgroups.</dd></div>
+      <div><dt>Threadgroup</dt><dd>Up to 1,024 GPU threads that share fast on-chip memory and can wait for each other.</dd></div>
+      <div><dt>SIMD group</dt><dd>32 threads that run in lockstep. <code>simd_sum</code> adds a value across all 32 in one step.</dd></div>
+      <div><dt>KV cache</dt><dd>The keys and values of earlier tokens, kept so they are not recomputed.</dd></div>
+      <div><dt>Mixture of experts</dt><dd>Many small feed-forward networks, of which a router picks a few for each token.</dd></div>
+      <div><dt>NVFP4, MXFP8</dt><dd>4-bit and 8-bit float formats in which blocks of 16 or 32 values share a scale.</dd></div>
+      <div><dt>E2M1, E4M3</dt><dd>Float layouts named by their bits: 2 exponent bits and 1 mantissa bit; 4 and 3.</dd></div>
+      <div><dt>Softcap</dt><dd>c · tanh(x / c), which squeezes values smoothly into the range −c to c.</dd></div>
+      <div><dt>W4A4</dt><dd>4-bit weights and 4-bit activations, the inputs to each expert.</dd></div>
+      <div><dt>Speculative decoding</dt><dd>Guessing tokens cheaply, then checking several in one pass of the big model.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Numbers from <code>REPORT_step2.md</code> and the benchmark files in <code>results/</code> and <code>reports/</code>, measured on an idle M3 Pro (18-core GPU, 36 GB) in November 2026.</div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- shared tooltip ---------- */
+  var tip = $('#tip');
+  var tipV = $('.tip-v', tip);
+  var tipL = $('.tip-l', tip);
+  function placeTip(x, y) {
+    tip.hidden = false;
+    var r = tip.getBoundingClientRect();
+    var left = x + 14, top = y + 16;
+    if (left + r.width > window.innerWidth - 8) left = x - r.width - 14;
+    if (top + r.height > window.innerHeight - 8) top = y - r.height - 12;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  function bindTip(el) {
+    function fill() { tipV.textContent = el.getAttribute('data-tip-value') || ''; tipL.textContent = el.getAttribute('data-tip-label') || ''; }
+    el.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; fill(); placeTip(e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', function () { tip.hidden = true; });
+    el.addEventListener('focus', function () { fill(); var r = el.getBoundingClientRect(); placeTip(r.left + Math.min(r.width / 2, 160), r.top + r.height / 2); });
+    el.addEventListener('blur', function () { tip.hidden = true; });
+  }
+  $$('[data-tip-value]').forEach(bindTip);
+  window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+
+  /* ---------- the 48-visit strip ---------- */
+  var GLOBAL = { 5: true, 11: true, 17: true, 23: true };
+  var visits = [];
+  var l, p;
+  for (l = 0; l < 18; l++) visits.push({ layer: l, pass: 0 });
+  for (p = 1; p < 3; p++) for (l = 6; l < 18; l++) visits.push({ layer: l, pass: p });
+  for (l = 18; l < 24; l++) visits.push({ layer: l, pass: 0 });
+  var SEGS = [
+    { label: 'Layers 0–5, once', from: 0, to: 6 },
+    { label: 'Loop pass 1 · layers 6–17', from: 6, to: 18 },
+    { label: 'Loop pass 2 · layers 6–17', from: 18, to: 30 },
+    { label: 'Loop pass 3 · layers 6–17', from: 30, to: 42 },
+    { label: 'Layers 18–23, once', from: 42, to: 48 }
+  ];
+  function info(i) {
+    var v = visits[i], L = v.layer;
+    var loop = L >= 6 && L < 18;
+    var pass = loop ? v.pass + 1 : 0;
+    var global = !!GLOBAL[L];
+    var mx = L >= 20;
+    var title = 'Visit ' + (i + 1) + ' of 48 · layer ' + L + (loop ? ' · loop pass ' + pass + ' of 3' : '');
+    var attn = global
+      ? 'Global: sees every earlier token. Key and value convolutions use weights computed from each token, and past 8,192 tokens the queries are scaled up slightly as the context grows.'
+      : 'Sliding window: sees the last 1,024 tokens.';
+    var exp = mx ? '8 of 128 experts, stored in 8-bit MXFP8.' : '8 of 128 experts, stored in 4-bit NVFP4.';
+    var input;
+    if (L === 0) input = "The token's embedding.";
+    else if (loop && pass > 1) input = 'A learned mix of the residual blocks, plus messages from pass ' + (pass - 1) + ' through four small gates.';
+    else input = 'A learned mix of the residual blocks.';
+    if (L % 6 === 0) input += L === 0 ? ' The embedding becomes the first residual block.' : ' This layer starts a new residual block.';
+    var reads = '≈ 54 MB of attention weights, ≈ ' + (mx ? 66 : 36) + ' MB of experts, and 4 KB of KV cache per earlier token' + (global ? '.' : ', at most 1,024 of them.');
+    var label = 'Visit ' + (i + 1) + ': layer ' + L + (loop ? ', loop pass ' + pass : '') + ', ' + (global ? 'global' : 'sliding-window') + ' attention, ' + (mx ? '8-bit' : '4-bit') + ' experts';
+    return { title: title, attn: attn, exp: exp, input: input, reads: reads, label: label };
+  }
+  var strip = $('#strip');
+  var cells = [];
+  SEGS.forEach(function (s) {
+    var seg = document.createElement('div');
+    seg.className = 'seg' + (s.to - s.from > 6 ? ' wide' : '');
+    var lab = document.createElement('div');
+    lab.className = 'seg-label';
+    lab.textContent = s.label;
+    seg.appendChild(lab);
+    var row = document.createElement('div');
+    row.className = 'cells';
+    row.style.setProperty('--n', String(s.to - s.from));
+    for (var i = s.from; i < s.to; i++) {
+      var L = visits[i].layer;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cell' + (GLOBAL[L] ? ' g' : '') + (L >= 20 ? ' mx' : '');
+      b.textContent = String(L);
+      b.setAttribute('aria-label', info(i).label);
+      b.setAttribute('aria-pressed', 'false');
+      row.appendChild(b);
+      cells.push(b);
+    }
+    seg.appendChild(row);
+    strip.appendChild(seg);
+  });
+  var pinned = 23;
+  function show(i) {
+    var d = info(i);
+    $('#vd-title').textContent = d.title;
+    $('#vd-attn').textContent = d.attn;
+    $('#vd-exp').textContent = d.exp;
+    $('#vd-in').textContent = d.input;
+    $('#vd-read').textContent = d.reads;
+  }
+  function pin(i) {
+    pinned = i;
+    cells.forEach(function (c, k) { c.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    show(i);
+  }
+  cells.forEach(function (c, k) {
+    c.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') show(k); });
+    c.addEventListener('focus', function () { show(k); });
+    c.addEventListener('click', function () { pin(k); });
+  });
+  strip.addEventListener('pointerleave', function () { show(pinned); });
+  strip.addEventListener('focusout', function (e) { if (!strip.contains(e.relatedTarget)) show(pinned); });
+  pin(23);
+
+  /* ---------- 4-bit decoder ---------- */
+  var E2M1_MAG = [0, 0.5, 1, 1.5, 2, 3, 4, 6];
+  function fmtSigned(v) {
+    if (v === 0) return (1 / v < 0) ? '−0' : '0';
+    return v < 0 ? '−' + String(Math.abs(v)) : String(v);
+  }
+  function sup(t) { var s = document.createElement('sup'); s.textContent = t; return s; }
+  function halfToFloat(h) {
+    var s = (h >> 15) & 1, e = (h >> 10) & 31, m = h & 1023;
+    var v = e === 0 ? Math.pow(2, -14) * (m / 1024) : Math.pow(2, e - 15) * (1 + m / 1024);
+    return s ? -v : v;
+  }
+  function powerForm(v) {
+    var span = document.createElement('span');
+    if (v === 0) { span.textContent = fmtSigned(v); return span; }
+    var a = Math.abs(v);
+    var e = Math.floor(Math.log2(a));
+    var mant = a / Math.pow(2, e);
+    span.appendChild(document.createTextNode((v < 0 ? '−' : '') + mant + ' × 2'));
+    span.appendChild(sup(String(e).replace('-', '−')));
+    return span;
+  }
+  function mkBit(cls, label) {
+    var el = document.createElement('span');
+    el.className = 'bit ' + cls;
+    var b = document.createElement('b');
+    var i = document.createElement('i');
+    i.textContent = label;
+    el.appendChild(b);
+    el.appendChild(i);
+    return { el: el, b: b };
+  }
+  var nibPick = $('#nib-pick');
+  var srcWrap = $('#nib-src'), halfWrap = $('#nib-half');
+  var srcBits = [], halfBits = [];
+  var SRC = [['fs', 's'], ['fe', 'e'], ['fe', 'e'], ['fm', 'm']];
+  SRC.forEach(function (f) { var w = mkBit(f[0] + ' hot', f[1]); srcWrap.appendChild(w.el); srcBits.push(w.b); });
+  for (var hb = 0; hb < 16; hb++) {
+    var bit = 15 - hb;
+    var field = bit === 15 ? 'fs' : (bit >= 10 ? 'fe' : 'fm');
+    var hot = bit === 15 || bit === 11 || bit === 10 || bit === 9;
+    var w = mkBit(field + (hot ? ' hot' : '') + ((bit === 14 || bit === 9) ? ' sep' : ''), String(bit));
+    halfWrap.appendChild(w.el);
+    halfBits.push(w.b);
+  }
+  var nibButtons = [];
+  for (var code = 0; code < 16; code++) {
+    (function (b) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nib-b';
+      btn.setAttribute('aria-pressed', 'false');
+      var c = document.createElement('span');
+      c.textContent = b.toString(2);
+      while (c.textContent.length < 4) c.textContent = '0' + c.textContent;
+      var val = document.createElement('small');
+      var mag = E2M1_MAG[b & 7];
+      val.textContent = fmtSigned((b & 8) ? -mag : mag);
+      btn.appendChild(c);
+      btn.appendChild(val);
+      btn.setAttribute('aria-label', 'Code ' + c.textContent + ', value ' + val.textContent);
+      btn.addEventListener('click', function () { renderNib(b); });
+      nibPick.appendChild(btn);
+      nibButtons.push(btn);
+    })(code);
+  }
+  function renderNib(b) {
+    nibButtons.forEach(function (x, k) { x.setAttribute('aria-pressed', k === b ? 'true' : 'false'); });
+    for (var i = 0; i < 4; i++) srcBits[i].textContent = String((b >> (3 - i)) & 1);
+    var h = ((b & 8) << 12) | ((b & 7) << 9);
+    for (var j = 0; j < 16; j++) halfBits[j].textContent = String((h >> (15 - j)) & 1);
+    var hex = h.toString(16).toUpperCase();
+    while (hex.length < 4) hex = '0' + hex;
+    $('#nib-hex').textContent = '0x' + hex;
+    var hv = halfToFloat(h);
+    var out = $('#nib-val');
+    out.textContent = '';
+    out.appendChild(document.createTextNode('read as fp16: '));
+    out.appendChild(powerForm(hv));
+    out.appendChild(document.createTextNode(' · × 16,384 (2'));
+    out.appendChild(sup('14'));
+    out.appendChild(document.createTextNode(') = '));
+    var strong = document.createElement('strong');
+    strong.textContent = fmtSigned(hv * 16384);
+    out.appendChild(strong);
+  }
+  renderNib(5);
+
+  /* ---------- 4-over-6 demo ---------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  var LEVELS = [0, 0.5, 1, 1.5, 2, 3, 4, 6];
+  function e2m1(x) {
+    var m = Math.abs(x);
+    var q = m > 0.25 ? 0.5 : 0;
+    if (m >= 0.75) q = 1;
+    if (m > 1.25) q = 1.5;
+    if (m >= 1.75) q = 2;
+    if (m > 2.5) q = 3;
+    if (m >= 3.5) q = 4;
+    if (m > 5) q = 6;
+    return x < 0 ? -q : q;
+  }
+  function candidate(block, limit) {
+    var max = 0;
+    block.forEach(function (v) { max = Math.max(max, Math.abs(v)); });
+    var s = max > 0 ? max / limit : 1;
+    var vals = block.map(function (v) { return e2m1(v / s) * s; });
+    var err = 0;
+    block.forEach(function (v, i) { err += Math.abs(v - vals[i]); });
+    return { limit: limit, max: max || 1, s: s, vals: vals, err: err };
+  }
+  function gauss() {
+    var u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function r2(x) { var y = Math.round(x * 100) / 100; return y === 0 ? 0 : y; }
+  function sign() { return Math.random() < 0.5 ? -1 : 1; }
+  function make(n, f) { var a = []; for (var i = 0; i < n; i++) a.push(f(i)); return a; }
+  var PRESETS = {
+    example: function () { return [2.40, -1.92, 1.85, -1.78, 2.06, 1.44, -0.91, 0.29, -1.94, 1.68, 1.08, -0.58, 1.90, -0.72, 1.32, -2.16]; },
+    random: function () { var b; do { b = make(16, function () { return r2(gauss() * 1.1); }); } while (b.every(function (v) { return v === 0; })); return b; },
+    outlier: function () { var b = make(16, function () { return r2(gauss() * 0.35); }); b[Math.floor(Math.random() * 16)] = r2(sign() * (2.6 + Math.random())); return b; },
+    top: function () { return make(16, function () { return r2(sign() * (1.3 + Math.random() * 1.1)); }); }
+  };
+  var qsvg = $('#q46-svg');
+  var qblock = PRESETS.example();
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fmtV(v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
+  function fmtLv(v) { return String(v); }
+  var lastW = 0;
+  function drawQ() {
+    var W = Math.max(300, Math.round(qsvg.parentNode.clientWidth));
+    lastW = W;
+    var H = 212;
+    qsvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    while (qsvg.firstChild) qsvg.removeChild(qsvg.firstChild);
+    var a = candidate(qblock, 6), b = candidate(qblock, 4);
+    var winB = b.err < a.err;
+    var X0 = 14, X1 = W - 14, SPAN = X1 - X0;
+    [a, b].forEach(function (c, i) {
+      var top = 6 + i * 104;
+      var axisY = top + 64;
+      var win = (i === 1) === winB;
+      var g = svgEl('g', { 'class': win ? 'q-win' : 'q-lose' });
+      g.appendChild(svgEl('text', { x: X0, y: top + 14, 'class': 'q-h' }, 'Largest value → ' + c.limit));
+      g.appendChild(svgEl('text', { x: X1, y: top + 14, 'text-anchor': 'end', 'class': 'q-err' }, 'error ' + c.err.toFixed(2) + (win ? ' · kept' : '')));
+      g.appendChild(svgEl('line', { x1: X0, x2: X1, y1: axisY, y2: axisY, 'class': 'q-axis' }));
+      LEVELS.forEach(function (lv) {
+        var pos = lv * c.s;
+        if (pos > c.max * 1.0001) return;
+        var x = X0 + (pos / c.max) * SPAN;
+        g.appendChild(svgEl('line', { x1: x, x2: x, y1: axisY - 5, y2: axisY + 5, 'class': 'q-tick' }));
+        var anchor = lv === 0 ? 'start' : (Math.abs(pos - c.max) < 1e-9 ? 'end' : 'middle');
+        g.appendChild(svgEl('text', { x: x, y: axisY + 19, 'text-anchor': anchor, 'class': 'q-lv' }, fmtLv(lv)));
+      });
+      qblock.forEach(function (v, j) {
+        var x = X0 + (Math.abs(v) / c.max) * SPAN;
+        var xq = X0 + (Math.abs(c.vals[j]) / c.max) * SPAN;
+        g.appendChild(svgEl('line', { x1: x, y1: top + 34, x2: xq, y2: axisY, 'class': 'q-move' }));
+      });
+      qblock.forEach(function (v) {
+        var x = X0 + (Math.abs(v) / c.max) * SPAN;
+        g.appendChild(svgEl('circle', { cx: x, cy: top + 34, r: 4.5, 'class': 'q-dot' }));
+      });
+      qsvg.appendChild(g);
+    });
+    $('#q46-values').textContent = qblock.map(fmtV).join(' ');
+    var res = $('#q46-result');
+    if (Math.abs(a.err - b.err) < 1e-12) {
+      res.textContent = 'Both scales give the same error here, so the kernel keeps the usual one (largest value → 6).';
+    } else {
+      var w = winB ? b : a, o = winB ? a : b;
+      res.textContent = 'For this block, mapping the largest value to ' + w.limit + ' wins: total error ' + w.err.toFixed(2) + ' against ' + o.err.toFixed(2) + '.';
+    }
+    qsvg.setAttribute('aria-label', 'Largest value mapped to 6 gives total error ' + a.err.toFixed(2) + '; mapped to 4 gives ' + b.err.toFixed(2) + '.');
+  }
+  $$('#q46-btns .btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      $$('#q46-btns .btn').forEach(function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); });
+      qblock = PRESETS[btn.getAttribute('data-preset')]();
+      drawQ();
+    });
+  });
+  drawQ();
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () { if (Math.round(qsvg.parentNode.clientWidth) !== lastW) drawQ(); }).observe(qsvg.parentNode);
+  } else {
+    window.addEventListener('resize', drawQ);
+  }
+
+  /* ---------- labels inside stacked bars only when they fit ---------- */
+  function fitLabels() {
+    $$('.stack .s').forEach(function (s) {
+      var lab = $('.s-lab', s);
+      if (!lab) return;
+      s.classList.remove('nolab');
+      if (lab.scrollWidth + 14 > s.clientWidth) s.classList.add('nolab');
+    });
+  }
+  fitLabels();
+  window.addEventListener('resize', fitLabels);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
+})();
+</script>
+</body>
+</html>

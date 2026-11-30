@@ -1,0 +1,376 @@
+{
+  "label": "inkference-fast-step4-spec",
+  "prefill": {
+    "p512": {
+      "prompt_tokens": 519,
+      "prefill_tps": 412.76681113351566,
+      "ttft_s": 1.2597900624969043,
+      "runs": [
+        {
+          "prompt_tokens": 519,
+          "prefill_s": 1.2587306670029648,
+          "gen_tokens": 16,
+          "decode_s": 0.8021673749899492,
+          "wall_s": 2.060898041992914,
+          "text": "This code is an auto-generated Python module for a transformer model named `ink",
+          "draft_n": 6,
+          "draft_accepted": 1,
+          "rounds": 3,
+          "plain_steps": 11,
+          "depths": {
+            "2": 1,
+            "1": 1,
+            "3": 1
+          }
+        },
+        {
+          "prompt_tokens": 521,
+          "prefill_s": 1.2608494579908438,
+          "gen_tokens": 16,
+          "decode_s": 0.8073379580164328,
+          "wall_s": 2.0681874160072766,
+          "text": "The provided code is the header and import section of a Python file for a transformer",
+          "draft_n": 3,
+          "draft_accepted": 0,
+          "rounds": 2,
+          "plain_steps": 13,
+          "depths": {
+            "2": 1,
+            "1": 1
+          }
+        }
+      ]
+    },
+    "p2k": {
+      "prompt_tokens": 2147,
+      "prefill_tps": 452.04765423984554,
+      "ttft_s": 4.751711437507765,
+      "runs": [
+        {
+          "prompt_tokens": 2147,
+          "prefill_s": 4.7494575409800746,
+          "gen_tokens": 16,
+          "decode_s": 0.8179925420554355,
+          "wall_s": 5.56745008303551,
+          "text": "The provided code is a Python module for a neural network architecture called `Inkling",
+          "draft_n": 9,
+          "draft_accepted": 2,
+          "rounds": 4,
+          "plain_steps": 9,
+          "depths": {
+            "2": 1,
+            "1": 1,
+            "3": 2
+          }
+        },
+        {
+          "prompt_tokens": 2149,
+          "prefill_s": 4.753965334035456,
+          "gen_tokens": 16,
+          "decode_s": 0.690841207979247,
+          "wall_s": 5.444806542014703,
+          "text": "This code implements the core neural network architecture for the `Inkling2Loop`",
+          "draft_n": 16,
+          "draft_accepted": 6,
+          "rounds": 9,
+          "plain_steps": 0,
+          "depths": {
+            "2": 1,
+            "3": 3,
+            "1": 5
+          }
+        }
+      ]
+    },
+    "p8k": {
+      "prompt_tokens": 8820,
+      "prefill_tps": 449.3320118520717,
+      "ttft_s": 19.630255020485492,
+      "runs": [
+        {
+          "prompt_tokens": 8820,
+          "prefill_s": 19.63901945797261,
+          "gen_tokens": 16,
+          "decode_s": 0.7811795420129783,
+          "wall_s": 20.420198999985587,
+          "text": "This code implements the core neural network architecture for the `Inkling2Loop`",
+          "draft_n": 16,
+          "draft_accepted": 6,
+          "rounds": 9,
+          "plain_steps": 0,
+          "depths": {
+            "2": 1,
+            "3": 3,
+            "1": 5
+          }
+        },
+        {
+          "prompt_tokens": 8821,
+          "prefill_s": 19.621490582998376,
+          "gen_tokens": 16,
+          "decode_s": 0.526048208004795,
+          "wall_s": 20.14753879100317,
+          "text": "This code implements the core architecture for the `Inkling2Loop` model,",
+          "draft_n": 14,
+          "draft_accepted": 10,
+          "rounds": 5,
+          "plain_steps": 0,
+          "depths": {
+            "2": 1,
+            "3": 4
+          }
+        }
+      ]
+    }
+  },
+  "decode": {
+    "fib": {
+      "decode_tps": 36.7669616101474,
+      "gen_tokens": 256,
+      "acceptance": 0.6602687140115163,
+      "runs": [
+        {
+          "prompt_tokens": 37,
+          "prefill_s": 0.2700160829699598,
+          "gen_tokens": 256,
+          "decode_s": 6.992518292041495,
+          "wall_s": 7.262534375011455,
+          "text": "Here's a Python function that returns the n-th Fibonacci number, along with some tests:\n\n```python\ndef fibonacci(n):\n    \"\"\"\n    Returns the n-th Fibonacci number.\n    \n    The Fibonacci sequence starts with 0 and 1, where each subsequent\n    number is the sum of the two preceding ones.\n    \n    Args:\n        n (int): The position in the Fibonacci sequence (0-indexed).\n    \n    Returns:\n        int: The n-th Fibonacci number.\n    \n    Raises:\n        ValueError: If n is negative.\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n <= 1:\n        return n\n    \n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\n\n# Tests\nif __name__ == \"__main__\":\n    assert fibonacci(0) == 0\n    assert fibonacci(1) == 1\n",
+          "draft_n": 258,
+          "draft_accepted": 171,
+          "rounds": 84,
+          "plain_steps": 0,
+          "depths": {
+            "2": 3,
+            "4": 9,
+            "3": 72
+          }
+        },
+        {
+          "prompt_tokens": 37,
+          "prefill_s": 0.26981495798099786,
+          "gen_tokens": 256,
+          "decode_s": 6.933279292017687,
+          "wall_s": 7.203094249998685,
+          "text": "Here's a Python function that returns the n-th Fibonacci number, along with some tests:\n\n```python\ndef fibonacci(n):\n    \"\"\"\n    Returns the n-th Fibonacci number.\n    \n    The Fibonacci sequence starts with 0 and 1, where each subsequent\n    number is the sum of the two preceding ones.\n    \n    Args:\n        n (int): The position in the Fibonacci sequence (0-indexed).\n    \n    Returns:\n        int: The n-th Fibonacci number.\n    \n    Raises:\n        ValueError: If n is negative.\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n <= 1:\n        return n\n    \n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\n\n# Tests\nif __name__ == \"__main__\":\n    assert fibonacci(0) == 0\n    assert fibonacci(1) == 1\n",
+          "draft_n": 263,
+          "draft_accepted": 173,
+          "rounds": 82,
+          "plain_steps": 0,
+          "depths": {
+            "2": 3,
+            "4": 20,
+            "3": 59
+          }
+        }
+      ]
+    },
+    "lru": {
+      "decode_tps": 34.992759143939494,
+      "gen_tokens": 256,
+      "acceptance": 0.5792988313856428,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.26533266698243096,
+          "gen_tokens": 256,
+          "decode_s": 7.265034332987852,
+          "wall_s": 7.530366999970283,
+          "text": "Here's an LRU cache implementation using an OrderedDict, which gives O(1) get/put operations:\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        # Move recently used key to the end (most recently used)\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            # Remove least recently used (front of the OrderedDict)\n            self.cache.popitem(last=False)\n```\n\n**Design explanation:**\n\n- **OrderedDict** maintains insertion/access order. The front holds",
+          "draft_n": 297,
+          "draft_accepted": 174,
+          "rounds": 80,
+          "plain_steps": 1,
+          "depths": {
+            "2": 16,
+            "4": 56,
+            "5": 2,
+            "6": 5,
+            "1": 1
+          }
+        },
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.2656155830482021,
+          "gen_tokens": 256,
+          "decode_s": 7.3672785419621505,
+          "wall_s": 7.632894125010353,
+          "text": "Here's an LRU cache implementation using an OrderedDict, which gives O(1) get/put operations:\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        # Move recently used key to the end (most recently used)\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            # Remove least recently used (front of the OrderedDict)\n            self.cache.popitem(last=False)\n```\n\n**Design explanation:**\n\n- **OrderedDict** maintains insertion/access order. The front holds",
+          "draft_n": 302,
+          "draft_accepted": 173,
+          "rounds": 81,
+          "plain_steps": 1,
+          "depths": {
+            "2": 16,
+            "4": 52,
+            "5": 11,
+            "6": 1,
+            "1": 1
+          }
+        }
+      ]
+    },
+    "ottoman": {
+      "decode_tps": 23.263695594339765,
+      "gen_tokens": 163,
+      "acceptance": 0.4,
+      "runs": [
+        {
+          "prompt_tokens": 32,
+          "prefill_s": 0.24797241599299014,
+          "gen_tokens": 163,
+          "decode_s": 6.983929749985691,
+          "wall_s": 7.231902165978681,
+          "text": "The 19th-century Ottoman Empire underwent significant administrative reforms, primarily driven by the Tanzimat era (1839–1876). These reforms aimed to modernize the state, centralize authority, and align the empire with European administrative standards. Key changes included the reorganization of the bureaucracy, the introduction of a more standardized legal system, and the implementation of a more uniform taxation structure.\n\nThese reforms were intended to strengthen the central government and reduce the influence of local elites and traditional institutions. By modernizing the administration, the empire sought to improve efficiency and maintain its position in a rapidly changing global landscape. However, these changes also faced resistance from traditional factions and were often met with uneven implementation across the diverse territories of the empire.<|end_message|>",
+          "draft_n": 126,
+          "draft_accepted": 51,
+          "rounds": 62,
+          "plain_steps": 49,
+          "depths": {
+            "2": 61,
+            "4": 1
+          }
+        },
+        {
+          "prompt_tokens": 32,
+          "prefill_s": 0.25176250003278255,
+          "gen_tokens": 163,
+          "decode_s": 7.029469000000972,
+          "wall_s": 7.281231500033755,
+          "text": "The 19th-century Ottoman Empire underwent significant administrative reforms, primarily driven by the Tanzimat era (1839–1876). These reforms aimed to modernize the state, centralize authority, and align the empire with European administrative standards. Key changes included the reorganization of the bureaucracy, the introduction of a more standardized legal system, and the implementation of a more uniform taxation structure.\n\nThese reforms were intended to strengthen the central government and reduce the influence of local elites and traditional institutions. By modernizing the administration, the empire sought to improve efficiency and maintain its position in a rapidly changing global landscape. However, these changes also faced resistance from traditional factions and were often met with uneven implementation across the diverse territories of the empire.<|end_message|>",
+          "draft_n": 129,
+          "draft_accepted": 51,
+          "rounds": 62,
+          "plain_steps": 49,
+          "depths": {
+            "2": 59,
+            "4": 2,
+            "3": 1
+          }
+        }
+      ]
+    },
+    "balat": {
+      "decode_tps": 20.270619827028852,
+      "gen_tokens": 225,
+      "acceptance": 0.12121212121212122,
+      "runs": [
+        {
+          "prompt_tokens": 29,
+          "prefill_s": 0.25028999999631196,
+          "gen_tokens": 225,
+          "decode_s": 11.136245667003095,
+          "wall_s": 11.386535666999407,
+          "text": "Balat, İstanbul'un tarihi dokusunu en iyi yansıtan semtlerden biridir. Tarihi, Bizans dönemine kadar uzanır ve Osmanlı döneminde de önemli bir yerleşim yeri olmuştur. Semt, özellikle Rum ve Yahudi topluluklarının yoğun olarak yaşadığı bir bölge olarak bilinir.\n\nBalat, 19. yüzyılda özellikle Rum ve Yahudi göçmenlerin yoğun olarak yerleştiği bir yer haline gelmiştir. Bu dönemde semt, kültürel ve sosyal açıdan zengin bir yapıya kavuşmuştur. 20. yüzyılda ise semt, göç ve dönüşüm süreçlerine maruz kalmış, ancak tarihi dokusunu büyük ölçüde korumuştur.\n\nGünümüzde Balat, tarihi dokusunu koruyarak turistik bir cazibe merkezi haline gelmiştir. Semt, tarihi binaları, dar sokakları ve kültürel mirasıyla İstanbul'un en önemli tarihi bölgelerinden biri olarak kabul edilir.<|end_message|>",
+          "draft_n": 18,
+          "draft_accepted": 2,
+          "rounds": 9,
+          "plain_steps": 213,
+          "depths": {
+            "2": 9
+          }
+        },
+        {
+          "prompt_tokens": 29,
+          "prefill_s": 0.24264700000640005,
+          "gen_tokens": 225,
+          "decode_s": 11.063609167002141,
+          "wall_s": 11.306256167008542,
+          "text": "Balat, İstanbul'un tarihi dokusunu en iyi yansıtan semtlerden biridir. Tarihi, Bizans dönemine kadar uzanır ve Osmanlı döneminde de önemli bir yerleşim yeri olmuştur. Semt, özellikle Rum ve Yahudi topluluklarının yoğun olarak yaşadığı bir bölge olarak bilinir.\n\nBalat, 19. yüzyılda özellikle Rum ve Yahudi göçmenlerin yoğun olarak yerleştiği bir yer haline gelmiştir. Bu dönemde semt, kültürel ve sosyal açıdan zengin bir yapıya kavuşmuştur. 20. yüzyılda ise semt, göç ve dönüşüm süreçlerine maruz kalmış, ancak tarihi dokusunu büyük ölçüde korumuştur.\n\nGünümüzde Balat, tarihi dokusunu koruyarak turistik bir cazibe merkezi haline gelmiştir. Semt, tarihi binaları, dar sokakları ve kültürel mirasıyla İstanbul'un en önemli tarihi bölgelerinden biri olarak kabul edilir.<|end_message|>",
+          "draft_n": 15,
+          "draft_accepted": 2,
+          "rounds": 7,
+          "plain_steps": 215,
+          "depths": {
+            "2": 6,
+            "3": 1
+          }
+        }
+      ]
+    },
+    "train": {
+      "decode_tps": 33.075722193876175,
+      "gen_tokens": 59,
+      "acceptance": 0.603448275862069,
+      "runs": [
+        {
+          "prompt_tokens": 42,
+          "prefill_s": 0.28825670800870284,
+          "gen_tokens": 59,
+          "decode_s": 1.7864595419960096,
+          "wall_s": 2.0747162500047125,
+          "text": "Average speed is total distance divided by total time.\n\nDistance = 120 km  \nTime = 1.5 hours  \n\nAverage speed = 120 ÷ 1.5  \n= 80 km/h\n\nSo, the train’s average speed is 80 km/h.<|end_message|>",
+          "draft_n": 58,
+          "draft_accepted": 35,
+          "rounds": 23,
+          "plain_steps": 0,
+          "depths": {
+            "2": 11,
+            "3": 12
+          }
+        },
+        {
+          "prompt_tokens": 42,
+          "prefill_s": 0.2722480830270797,
+          "gen_tokens": 59,
+          "decode_s": 1.7811198339913972,
+          "wall_s": 2.053367917018477,
+          "text": "Average speed is total distance divided by total time.\n\nDistance = 120 km  \nTime = 1.5 hours  \n\nAverage speed = 120 ÷ 1.5  \n= 80 km/h\n\nSo, the train’s average speed is 80 km/h.<|end_message|>",
+          "draft_n": 58,
+          "draft_accepted": 35,
+          "rounds": 23,
+          "plain_steps": 0,
+          "depths": {
+            "2": 11,
+            "3": 12
+          }
+        }
+      ]
+    },
+    "json": {
+      "decode_tps": 34.226372633464365,
+      "gen_tokens": 68,
+      "acceptance": 0.5465116279069767,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.2589578339830041,
+          "gen_tokens": 68,
+          "decode_s": 1.9521060829865746,
+          "wall_s": 2.2110639169695787,
+          "text": "{\n  \"name\": \"Alex Rivera\",\n  \"age\": 34,\n  \"skills\": [\"Python\", \"Data Analysis\", \"Project Management\"],\n  \"address\": \"123 Fictional Lane, Springfield, ST 12345\"\n}<|end_message|>",
+          "draft_n": 85,
+          "draft_accepted": 46,
+          "rounds": 21,
+          "plain_steps": 0,
+          "depths": {
+            "2": 1,
+            "4": 18,
+            "5": 1,
+            "6": 1
+          }
+        },
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.2591315000317991,
+          "gen_tokens": 68,
+          "decode_s": 2.0226914579980075,
+          "wall_s": 2.2818229580298066,
+          "text": "{\n  \"name\": \"Alex Rivera\",\n  \"age\": 34,\n  \"skills\": [\"Python\", \"Data Analysis\", \"Project Management\"],\n  \"address\": \"123 Fictional Lane, Springfield, ST 12345\"\n}<|end_message|>",
+          "draft_n": 87,
+          "draft_accepted": 48,
+          "rounds": 22,
+          "plain_steps": 0,
+          "depths": {
+            "2": 2,
+            "4": 18,
+            "5": 1,
+            "6": 1
+          }
+        }
+      ]
+    }
+  },
+  "started": "2026-11-24 23:26:33",
+  "decode_mean_tps": 30.432688500466007
+}

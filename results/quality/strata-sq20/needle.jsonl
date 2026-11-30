@@ -1,0 +1,9 @@
+{"id": "needle-6k-10", "text": "falcon", "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 6060, "completion_tokens": 3, "seconds": 15.593}
+{"id": "needle-6k-50", "text": "falcon", "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 6081, "completion_tokens": 3, "seconds": 15.621}
+{"id": "needle-6k-90", "text": "anchor", "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 6088, "completion_tokens": 3, "seconds": 15.665}
+{"id": "needle-14k-10", "text": "orchid", "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 14102, "completion_tokens": 3, "seconds": 37.866}
+{"id": "needle-14k-50", "text": "pebble", "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 14083, "completion_tokens": 3, "seconds": 37.841}
+{"id": "needle-14k-90", "text": "tundra", "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 14064, "completion_tokens": 3, "seconds": 37.777}
+{"id": "needle-28k-10", "text": "orchid", "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 28107, "completion_tokens": 3, "seconds": 81.392}
+{"id": "needle-28k-50", "text": "falcon", "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 28065, "completion_tokens": 3, "seconds": 81.207}
+{"id": "needle-28k-90", "text": "velvet", "reasoning_chars": 0, "finish": "length", "prompt_tokens": 28091, "completion_tokens": 24, "seconds": 82.058}

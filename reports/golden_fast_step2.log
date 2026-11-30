@@ -1,0 +1,29 @@
+balat      prompt=   14 top1=45/48 dlogprob mean=0.0556 max=0.217 top5=4.65 free-run matched 23/48  (prefill 1.0s)
+capital    prompt=    5 top1=48/48 dlogprob mean=0.0437 max=0.423 top5=4.38 free-run matched 7/48  (prefill 0.1s)
+fib        prompt=    7 top1=47/48 dlogprob mean=0.0189 max=0.234 top5=4.75 free-run matched 38/48  (prefill 0.1s)
+french     prompt=   16 top1=47/48 dlogprob mean=0.0270 max=0.153 top5=4.65 free-run matched 21/48  (prefill 0.2s)
+json       prompt=   21 top1=48/48 dlogprob mean=0.0303 max=0.285 top5=4.54 free-run matched 48/48  (prefill 0.3s)
+long_1500  prompt= 1474 top1=32/32 dlogprob mean=0.0024 max=0.034 top5=4.16 free-run matched 32/32  (prefill 4.6s)
+long_9000  prompt= 8996 top1=32/32 dlogprob mean=0.0194 max=0.438 top5=4.53 free-run matched 23/32  (prefill 29.2s)
+lru        prompt=   35 top1=47/48 dlogprob mean=0.0258 max=0.350 top5=4.62 free-run matched 33/48  (prefill 0.5s)
+ottoman    prompt=   18 top1=45/48 dlogprob mean=0.0436 max=0.390 top5=4.69 free-run matched 7/48  (prefill 0.3s)
+train      prompt=   29 top1=48/48 dlogprob mean=0.0330 max=0.200 top5=4.71 free-run matched 48/48  (prefill 0.4s)
+{
+ "positions": 448,
+ "top1_agree": 0.9799107142857143,
+ "decisive_positions": 436,
+ "decisive_agree": 0.9839449541284404,
+ "dlogprob_mean": 0.031325597344028636,
+ "dlogprob_p95": 0.15269434452056885,
+ "dlogprob_max": 0.43771761655807495,
+ "top5_overlap": 4.582589285714286,
+ "free_running_cases_16": 8,
+ "pass": {
+  "top1_agree": true,
+  "decisive_agree": true,
+  "dlogprob_mean": true,
+  "dlogprob_p95": true,
+  "top5_overlap": true,
+  "free_running_cases_16": true
+ }
+}

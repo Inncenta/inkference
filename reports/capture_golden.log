@@ -1,0 +1,11 @@
+capital    prompt=    5 tok (ollama 5) gen= 48 deterministic=True rerun_dlogprob=0.0000 decode_ok=True  12.5s | ' Paris.\n\nA. Noun\n\nB. Adjective\n\nC. Verb\n\nD. Adverb'
+fib        prompt=    7 tok (ollama 7) gen= 48 deterministic=True rerun_dlogprob=0.0000 decode_ok=True   6.3s | '\n    if n <= 1:\n        return n\n    else:\n       '
+ottoman    prompt=   18 tok (ollama 18) gen= 48 deterministic=True rerun_dlogprob=0.0000 decode_ok=True   6.4s | '\n\nAuthors\n\n  • Mohammad Reza Mohammadi\n\nKeywords:\n'
+balat      prompt=   14 tok (ollama 14) gen= 48 deterministic=True rerun_dlogprob=0.0000 decode_ok=True   6.4s | ' tarihi dokusu ve kültürel zenginlikleriyle dikkat'
+train      prompt=   29 tok (ollama 29) gen= 48 deterministic=True rerun_dlogprob=0.0000 decode_ok=True   6.7s | ' 80 km/h. Explanation: Speed = Distance / Time = 1'
+json       prompt=   21 tok (ollama 21) gen= 48 deterministic=True rerun_dlogprob=0.0000 decode_ok=True   6.5s | '"Python", "JavaScript"]}\n{"name": "Bob", "age": 25'
+lru        prompt=   35 tok (ollama 35) gen= 48 deterministic=True rerun_dlogprob=0.0000 decode_ok=True   6.8s | '\n        self.capacity = capacity\n        self.cac'
+french     prompt=   16 tok (ollama 16) gen= 48 deterministic=True rerun_dlogprob=0.0000 decode_ok=True   6.5s | ' "Il fait beau aujourd\'hui."\nEnglish: "The weather'
+long_1500  prompt= 1474 tok (ollama 1474) gen= 32 deterministic=True rerun_dlogprob=0.0000 decode_ok=True  12.3s | '    hidden_states = hidden_states[:, :, None, :, :'
+long_9000  prompt= 8996 tok (ollama 8996) gen= 32 deterministic=True rerun_dlogprob=0.0000 decode_ok=True  53.7s | '        if cache is not None:\n            key_stat'
+Ollama unloaded the model.

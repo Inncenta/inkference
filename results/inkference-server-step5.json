@@ -1,0 +1,270 @@
+{
+  "label": "inkference-server-step5",
+  "prefill": {
+    "p512": {
+      "prompt_tokens": 524,
+      "prefill_tps": 409.5901774099529,
+      "ttft_s": 1.2756627290509641,
+      "runs": [
+        {
+          "prompt_tokens": 524,
+          "prefill_s": 1.2775080000283197,
+          "gen_tokens": 16,
+          "decode_s": 0.580630625016056,
+          "wall_s": 1.8598170280456543,
+          "cached_tokens": 0,
+          "draft_n": 13,
+          "draft_accepted": 7,
+          "text": "The provided code is the header and import section of an auto-generated Python file"
+        },
+        {
+          "prompt_tokens": 521,
+          "prefill_s": 1.2738174580736086,
+          "gen_tokens": 16,
+          "decode_s": 0.5789349169936031,
+          "wall_s": 1.854543924331665,
+          "cached_tokens": 0,
+          "draft_n": 14,
+          "draft_accepted": 7,
+          "text": "The provided code is the header and import section of a Python file for a machine"
+        }
+      ]
+    },
+    "p2k": {
+      "prompt_tokens": 2144,
+      "prefill_tps": 448.9238936230171,
+      "ttft_s": 4.780326270963997,
+      "runs": [
+        {
+          "prompt_tokens": 2144,
+          "prefill_s": 4.772308666957542,
+          "gen_tokens": 16,
+          "decode_s": 0.6799519159831107,
+          "wall_s": 5.455454111099243,
+          "cached_tokens": 0,
+          "draft_n": 18,
+          "draft_accepted": 6,
+          "text": "The provided code is a Python module for a transformer model architecture called `Inkling"
+        },
+        {
+          "prompt_tokens": 2148,
+          "prefill_s": 4.788343874970451,
+          "gen_tokens": 16,
+          "decode_s": 0.8376443330198526,
+          "wall_s": 5.62906289100647,
+          "cached_tokens": 0,
+          "draft_n": 4,
+          "draft_accepted": 0,
+          "text": "The provided code is an auto-generated Python module for the `Inkling2"
+        }
+      ]
+    },
+    "p8k": {
+      "prompt_tokens": 8820,
+      "prefill_tps": 446.88898295969125,
+      "ttft_s": 19.73644670849899,
+      "runs": [
+        {
+          "prompt_tokens": 8820,
+          "prefill_s": 19.741580624948256,
+          "gen_tokens": 16,
+          "decode_s": 0.630703791975975,
+          "wall_s": 20.379831075668335,
+          "cached_tokens": 0,
+          "draft_n": 17,
+          "draft_accepted": 7,
+          "text": "This code implements the core neural network architecture for the `Inkling2Loop`"
+        },
+        {
+          "prompt_tokens": 8820,
+          "prefill_s": 19.73131279204972,
+          "gen_tokens": 16,
+          "decode_s": 0.4827168749179691,
+          "wall_s": 20.221888065338135,
+          "cached_tokens": 0,
+          "draft_n": 13,
+          "draft_accepted": 9,
+          "text": "This code implements the core architecture for the `Inkling2Loop` model,"
+        }
+      ]
+    }
+  },
+  "decode": {
+    "fib": {
+      "decode_tps": 36.640771718776975,
+      "gen_tokens": 256,
+      "acceptance": 0.6608863198458574,
+      "runs": [
+        {
+          "prompt_tokens": 37,
+          "prefill_s": 0.272082541952841,
+          "gen_tokens": 256,
+          "decode_s": 6.953618917032145,
+          "wall_s": 7.226839780807495,
+          "cached_tokens": 0,
+          "draft_n": 260,
+          "draft_accepted": 172,
+          "text": "Here's a Python function that returns the n-th Fibonacci number, along with some tests:\n\n```python\ndef fibonacci(n):\n    \"\"\"\n    Returns the n-th Fibonacci number.\n    \n    The Fibonacci sequence starts with 0 and 1, where each subsequent\n    number is the sum of the two preceding ones.\n    \n    Args:\n        n (int): The position in the Fibonacci sequence (0-indexed).\n    \n    Returns:\n        int: The n-th Fibonacci number.\n    \n    Raises:\n        ValueError: If n is negative.\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n <= 1:\n        return n\n    \n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\n\n# Tests\nif __name__ == \"__main__\":\n    assert fibonacci(0) == 0\n    assert fibonacci(1) == 1\n"
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.312500383704901e-05,
+          "gen_tokens": 256,
+          "decode_s": 7.020203166059218,
+          "wall_s": 7.021329879760742,
+          "cached_tokens": 37,
+          "draft_n": 259,
+          "draft_accepted": 171,
+          "text": "Here's a Python function that returns the n-th Fibonacci number, along with some tests:\n\n```python\ndef fibonacci(n):\n    \"\"\"\n    Returns the n-th Fibonacci number.\n    \n    The Fibonacci sequence starts with 0 and 1, where each subsequent\n    number is the sum of the two preceding ones.\n    \n    Args:\n        n (int): The position in the Fibonacci sequence (0-indexed).\n    \n    Returns:\n        int: The n-th Fibonacci number.\n    \n    Raises:\n        ValueError: If n is negative.\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n <= 1:\n        return n\n    \n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\n\n# Tests\nif __name__ == \"__main__\":\n    assert fibonacci(0) == 0\n    assert fibonacci(1) == 1\n"
+        }
+      ]
+    },
+    "lru": {
+      "decode_tps": 34.634381323657024,
+      "gen_tokens": 256,
+      "acceptance": 0.5785953177257525,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.26899483299348503,
+          "gen_tokens": 256,
+          "decode_s": 7.377851792029105,
+          "wall_s": 7.647919178009033,
+          "cached_tokens": 0,
+          "draft_n": 301,
+          "draft_accepted": 174,
+          "text": "Here's an LRU cache implementation using an OrderedDict, which gives O(1) get/put operations:\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        # Move recently used key to the end (most recently used)\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            # Remove least recently used (front of the OrderedDict)\n            self.cache.popitem(last=False)\n```\n\n**Design explanation:**\n\n- **OrderedDict** maintains insertion/access order. The front holds"
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.279100827872753e-05,
+          "gen_tokens": 256,
+          "decode_s": 7.405197083950043,
+          "wall_s": 7.406304836273193,
+          "cached_tokens": 35,
+          "draft_n": 297,
+          "draft_accepted": 172,
+          "text": "Here's an LRU cache implementation using an OrderedDict, which gives O(1) get/put operations:\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        # Move recently used key to the end (most recently used)\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            # Remove least recently used (front of the OrderedDict)\n            self.cache.popitem(last=False)\n```\n\n**Design explanation:**\n\n- **OrderedDict** maintains insertion/access order. The front holds"
+        }
+      ]
+    },
+    "ottoman": {
+      "decode_tps": 23.22500198524368,
+      "gen_tokens": 163,
+      "acceptance": 0.4,
+      "runs": [
+        {
+          "prompt_tokens": 32,
+          "prefill_s": 0.24723587499465793,
+          "gen_tokens": 163,
+          "decode_s": 6.974265999975614,
+          "wall_s": 7.222659111022949,
+          "cached_tokens": 0,
+          "draft_n": 126,
+          "draft_accepted": 51,
+          "text": "The 19th-century Ottoman Empire underwent significant administrative reforms, primarily driven by the Tanzimat era (1839–1876). These reforms aimed to modernize the state, centralize authority, and align the empire with European administrative standards. Key changes included the reorganization of the bureaucracy, the introduction of a more standardized legal system, and the implementation of a more uniform taxation structure.\n\nThese reforms were intended to strengthen the central government and reduce the influence of local elites and traditional institutions. By modernizing the administration, the empire sought to improve efficiency and maintain its position in a rapidly changing global landscape. However, these changes also faced resistance from traditional factions and were often met with uneven implementation across the diverse territories of the empire."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 9.758304804563522e-05,
+          "gen_tokens": 163,
+          "decode_s": 7.06289083394222,
+          "wall_s": 7.064173936843872,
+          "cached_tokens": 32,
+          "draft_n": 124,
+          "draft_accepted": 49,
+          "text": "The 19th-century Ottoman Empire underwent significant administrative reforms, primarily driven by the Tanzimat era (1839–1876). These reforms aimed to modernize the state, centralize authority, and align the empire with European administrative standards. Key changes included the reorganization of the bureaucracy, the introduction of a more standardized legal system, and the implementation of a more uniform taxation structure.\n\nThese reforms were intended to strengthen the central government and reduce the influence of local elites and traditional institutions. By modernizing the administration, the empire sought to improve efficiency and maintain its position in a rapidly changing global landscape. However, these changes also faced resistance from traditional factions and were often met with uneven implementation across the diverse territories of the empire."
+        }
+      ]
+    },
+    "balat": {
+      "decode_tps": 20.026688594108926,
+      "gen_tokens": 225,
+      "acceptance": 0.1206896551724138,
+      "runs": [
+        {
+          "prompt_tokens": 29,
+          "prefill_s": 0.24987612501718104,
+          "gen_tokens": 225,
+          "decode_s": 11.269816541927867,
+          "wall_s": 11.520956754684448,
+          "cached_tokens": 0,
+          "draft_n": 30,
+          "draft_accepted": 3,
+          "text": "Balat, İstanbul'un tarihi dokusunu en iyi yansıtan semtlerden biridir. Tarihi, Bizans dönemine kadar uzanır ve Osmanlı döneminde de önemli bir yerleşim yeri olmuştur. Semt, özellikle Rum ve Yahudi topluluklarının yoğun olarak yaşadığı bir bölge olarak bilinir.\n\nBalat, 19. yüzyılda özellikle Rum ve Yahudi göçmenlerin yoğun olarak yerleştiği bir yer haline gelmiştir. Bu dönemde semt, kültürel ve sosyal açıdan zengin bir yapıya kavuşmuştur. 20. yüzyılda ise semt, göç ve dönüşüm süreçlerine maruz kalmış, ancak tarihi dokusunu büyük ölçüde korumuştur.\n\nGünümüzde Balat, tarihi dokusunu koruyarak turistik bir cazibe merkezi haline gelmiştir. Semt, tarihi binaları, dar sokakları ve kültürel mirasıyla İstanbul'un en önemli tarihi bölgelerinden biri olarak kabul edilir."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 0.00013499998021870852,
+          "gen_tokens": 225,
+          "decode_s": 11.200413167010993,
+          "wall_s": 11.201856851577759,
+          "cached_tokens": 29,
+          "draft_n": 28,
+          "draft_accepted": 4,
+          "text": "Balat, İstanbul'un tarihi dokusunu en iyi yansıtan semtlerden biridir. Tarihi, Bizans dönemine kadar uzanır ve Osmanlı döneminde de önemli bir yerleşim yeri olmuştur. Semt, özellikle Rum ve Yahudi topluluklarının yoğun olarak yaşadığı bir bölge olarak bilinir.\n\nBalat, 19. yüzyılda özellikle Rum ve Yahudi göçmenlerin yoğun olarak yerleştiği bir yer haline gelmiştir. Bu dönemde semt, kültürel ve sosyal açıdan zengin bir yapıya kavuşmuştur. 20. yüzyılda ise semt, göç ve dönüşüm süreçlerine maruz kalmış, ancak tarihi dokusunu büyük ölçüde korumuştur.\n\nGünümüzde Balat, tarihi dokusunu koruyarak turistik bir cazibe merkezi haline gelmiştir. Semt, tarihi binaları, dar sokakları ve kültürel mirasıyla İstanbul'un en önemli tarihi bölgelerinden biri olarak kabul edilir."
+        }
+      ]
+    },
+    "train": {
+      "decode_tps": 32.306543536722415,
+      "gen_tokens": 59,
+      "acceptance": 0.6434782608695652,
+      "runs": [
+        {
+          "prompt_tokens": 42,
+          "prefill_s": 0.2835282499436289,
+          "gen_tokens": 59,
+          "decode_s": 1.8138821660540998,
+          "wall_s": 2.0985419750213623,
+          "cached_tokens": 0,
+          "draft_n": 56,
+          "draft_accepted": 37,
+          "text": "Average speed is total distance divided by total time.\n\nDistance = 120 km  \nTime = 1.5 hours  \n\nAverage speed = 120 ÷ 1.5  \n= 80 km/h\n\nSo, the train’s average speed is 80 km/h."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 9.116705041378736e-05,
+          "gen_tokens": 59,
+          "decode_s": 1.8387986249290407,
+          "wall_s": 1.8398590087890625,
+          "cached_tokens": 42,
+          "draft_n": 59,
+          "draft_accepted": 37,
+          "text": "Average speed is total distance divided by total time.\n\nDistance = 120 km  \nTime = 1.5 hours  \n\nAverage speed = 120 ÷ 1.5  \n= 80 km/h\n\nSo, the train’s average speed is 80 km/h."
+        }
+      ]
+    },
+    "json": {
+      "decode_tps": 33.66855987209157,
+      "gen_tokens": 68,
+      "acceptance": 0.5614035087719298,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.26187141705304384,
+          "gen_tokens": 68,
+          "decode_s": 2.023379083024338,
+          "wall_s": 2.2862091064453125,
+          "cached_tokens": 0,
+          "draft_n": 86,
+          "draft_accepted": 48,
+          "text": "{\n  \"name\": \"Alex Rivera\",\n  \"age\": 34,\n  \"skills\": [\"Python\", \"Data Analysis\", \"Project Management\"],\n  \"address\": \"123 Fictional Lane, Springfield, ST 12345\"\n}"
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 9.366602171212435e-05,
+          "gen_tokens": 68,
+          "decode_s": 2.016011166968383,
+          "wall_s": 2.0173277854919434,
+          "cached_tokens": 35,
+          "draft_n": 85,
+          "draft_accepted": 48,
+          "text": "{\n  \"name\": \"Alex Rivera\",\n  \"age\": 34,\n  \"skills\": [\"Python\", \"Data Analysis\", \"Project Management\"],\n  \"address\": \"123 Fictional Lane, Springfield, ST 12345\"\n}"
+        }
+      ]
+    }
+  },
+  "started": "2026-11-25 22:19:23",
+  "decode_mean_tps": 30.08365783843343
+}

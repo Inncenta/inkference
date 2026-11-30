@@ -1,0 +1,270 @@
+{
+  "label": "inkference-server-step5-t1",
+  "prefill": {
+    "p512": {
+      "prompt_tokens": 522,
+      "prefill_tps": 411.3449288267374,
+      "ttft_s": 1.271437874995172,
+      "runs": [
+        {
+          "prompt_tokens": 522,
+          "prefill_s": 1.2702477920101956,
+          "gen_tokens": 16,
+          "decode_s": 0.6315295409876853,
+          "wall_s": 1.9032771587371826,
+          "cached_tokens": 0,
+          "draft_n": 19,
+          "draft_accepted": 7,
+          "text": "This file appears to be an auto-generated header and block of imports for a"
+        },
+        {
+          "prompt_tokens": 524,
+          "prefill_s": 1.2726279579801485,
+          "gen_tokens": 16,
+          "decode_s": 0.6659430420259014,
+          "wall_s": 1.9403090476989746,
+          "cached_tokens": 0,
+          "draft_n": 17,
+          "draft_accepted": 6,
+          "text": "The provided code begins the initialization and import section for a specialized \"inkling2"
+        }
+      ]
+    },
+    "p2k": {
+      "prompt_tokens": 2147,
+      "prefill_tps": 449.59555331521733,
+      "ttft_s": 4.775404687505215,
+      "runs": [
+        {
+          "prompt_tokens": 2147,
+          "prefill_s": 4.772653167019598,
+          "gen_tokens": 16,
+          "decode_s": 0.5068826250499114,
+          "wall_s": 5.282445192337036,
+          "cached_tokens": 0,
+          "draft_n": 16,
+          "draft_accepted": 9,
+          "text": "This code is an auto-generated implementation for the `Inkling2Loop`"
+        },
+        {
+          "prompt_tokens": 2147,
+          "prefill_s": 4.778156207990833,
+          "gen_tokens": 16,
+          "decode_s": 0.5254585830261931,
+          "wall_s": 5.306453227996826,
+          "cached_tokens": 0,
+          "draft_n": 13,
+          "draft_accepted": 8,
+          "text": "The provided code implements the **Inkling2Loop** model in Hugging Face"
+        }
+      ]
+    },
+    "p8k": {
+      "prompt_tokens": 8819,
+      "prefill_tps": 447.1534067860207,
+      "ttft_s": 19.722537875524722,
+      "runs": [
+        {
+          "prompt_tokens": 8819,
+          "prefill_s": 19.72279570903629,
+          "gen_tokens": 16,
+          "decode_s": 0.7107774580363184,
+          "wall_s": 20.441110134124756,
+          "cached_tokens": 0,
+          "draft_n": 8,
+          "draft_accepted": 4,
+          "text": "The provided code implements the core logic for the `Inkling2Loop` language"
+        },
+        {
+          "prompt_tokens": 8819,
+          "prefill_s": 19.722280042013153,
+          "gen_tokens": 16,
+          "decode_s": 0.8439085830468684,
+          "wall_s": 20.573153018951416,
+          "cached_tokens": 0,
+          "draft_n": 3,
+          "draft_accepted": 0,
+          "text": "The provided Python code defines the modular architecture and forward pass logic for the `In"
+        }
+      ]
+    }
+  },
+  "decode": {
+    "fib": {
+      "decode_tps": 35.91840356616288,
+      "gen_tokens": 256,
+      "acceptance": 0.7347931873479319,
+      "runs": [
+        {
+          "prompt_tokens": 37,
+          "prefill_s": 0.27224304201081395,
+          "gen_tokens": 256,
+          "decode_s": 7.624507749918848,
+          "wall_s": 7.8978259563446045,
+          "cached_tokens": 0,
+          "draft_n": 183,
+          "draft_accepted": 145,
+          "text": "Here’s a Python function that computes the n-th Fibonacci number along with a few tests:\n\n```python\ndef fibonacci(n):\n    \"\"\"\n    Return the n-th Fibonacci number.\n    By convention, fib(0) = 0 and fib(1) = 1.\n    Raises ValueError if n is negative.\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n == 0:\n        return 0\n    if n == 1:\n        return 1\n\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\n\nif __name__ == \"__main__\":\n    # Tests\n    assert fibonacci(0) == 0\n    assert fibonacci(1) == 1\n    assert fibonacci(2) == 1\n    assert fibonacci(3) == 2\n    assert fibonacci(5) == 5\n    assert fibonacci(10) == "
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.462501525878906e-05,
+          "gen_tokens": 223,
+          "decode_s": 5.828409167006612,
+          "wall_s": 5.829525947570801,
+          "cached_tokens": 37,
+          "draft_n": 228,
+          "draft_accepted": 157,
+          "text": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\n    \n    Args:\n        n: Non-negative integer index.\n    \n    Returns:\n        The n-th Fibonacci number (F(0)=0, F(1)=1).\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n <= 1:\n        return n\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\n# Tests\nassert fibonacci(0) == 0\nassert fibonacci(1) == 1\nassert fibonacci(2) == 1\nassert fibonacci(10) == 55\ntry:\n    fibonacci(-1)\n    assert False, \"Expected ValueError for negative n\"\nexcept ValueError:\n    pass"
+        }
+      ]
+    },
+    "lru": {
+      "decode_tps": 37.32519471562813,
+      "gen_tokens": 256,
+      "acceptance": 0.6533575317604355,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.2681812500813976,
+          "gen_tokens": 256,
+          "decode_s": 7.16875249997247,
+          "wall_s": 7.438013792037964,
+          "cached_tokens": 0,
+          "draft_n": 280,
+          "draft_accepted": 175,
+          "text": "Here's an LRU cache that supports O(1) get and put using an OrderedDict (or a doubly linked list + hash map internally):\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        # Move most-recently-used to the end\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)  # mark as recently used\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)  # evict least recently used\n```\n\n**Design explanation**\n\n- **OrderedDict (doubly linked list + hash"
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 7.54169886931777e-05,
+          "gen_tokens": 256,
+          "decode_s": 6.574241624912247,
+          "wall_s": 6.575357913970947,
+          "cached_tokens": 35,
+          "draft_n": 271,
+          "draft_accepted": 185,
+          "text": "Here's an LRU cache using a doubly linked list and a hash map:\n\n```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = {}  # key -> node\n        self.head = {\"key\": None, \"value\": None, \"prev\": None, \"next\": None}  # dummy head\n        self.tail = {\"key\": None, \"value\": None, \"prev\": None, \"next\": None}  # dummy tail\n        self.head[\"next\"] = self.tail\n        self.head[\"prev\"] = self.tail\n        self.tail[\"prev\"] = self.head\n        self.tail[\"next\"] = self.head\n\n    def _remove(self, node):\n        node[\"prev\"][\"next\"] = node[\"next\"]\n        node[\"next\"][\"prev\"] = node[\"prev\"]\n\n    def _add_front(self, node"
+        }
+      ]
+    },
+    "ottoman": {
+      "decode_tps": 21.582437087105458,
+      "gen_tokens": 190,
+      "acceptance": 0.3394495412844037,
+      "runs": [
+        {
+          "prompt_tokens": 32,
+          "prefill_s": 0.24708716699387878,
+          "gen_tokens": 190,
+          "decode_s": 9.311274875071831,
+          "wall_s": 9.559541940689087,
+          "cached_tokens": 0,
+          "draft_n": 34,
+          "draft_accepted": 8,
+          "text": "The 19th-century Ottoman Empire underwent a series of administrative reforms known as the Tanzimat (Reorganization) era, initiated in 1839. These reforms aimed to modernize the state, centralize administration, and transition the empire toward a more bureaucratic, legalistic system.\n\nKey elements of these reforms included the establishment of a more unified legal code, the expansion of the bureaucracy, and the creation of modern institutions such as schools, courts, and a standardized tax system. The government sought to reduce the influence of traditional elites and local power structures in favor of centralized, state-controlled administration. The empire also attempted to modernize its army and public administration to better compete with European powers.\n\nThese changes reflected a broader shift from a traditional, decentralized structure toward a modern, centralized state, although implementation and stability varied across different regions and throughout the century."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 0.00037695898208767176,
+          "gen_tokens": 194,
+          "decode_s": 8.523911166004837,
+          "wall_s": 8.525529146194458,
+          "cached_tokens": 32,
+          "draft_n": 184,
+          "draft_accepted": 66,
+          "text": "In the 19th century, the Ottoman Empire underwent a series of significant administrative reforms known as the Tanzimat, which translates to \"reorganization.\" Driven by internal pressures and the rivalry with European powers, these reforms aimed to modernize the state's legal, military, and bureaucratic structures.\n\nKey aspects of these reforms included the establishment of a more unified legal system to replace the fragmented religious and traditional laws. This involved the introduction of modern codes based on European legal models. The administration also saw efforts to centralize authority, reducing the power of local elites and strengthening the central government. Furthermore, the empire shifted toward a more meritocratic approach to recruitment and governance, replacing some long-standing traditional practices with more standardized administrative procedures.\n\nThese changes were not merely technical but were intended to make the empire more efficient, modern, and responsive to the needs of a changing world."
+        }
+      ]
+    },
+    "balat": {
+      "decode_tps": 20.224049834775464,
+      "gen_tokens": 256,
+      "acceptance": 0.15151515151515152,
+      "runs": [
+        {
+          "prompt_tokens": 29,
+          "prefill_s": 0.24294820800423622,
+          "gen_tokens": 256,
+          "decode_s": 12.654196083080024,
+          "wall_s": 12.898573875427246,
+          "cached_tokens": 0,
+          "draft_n": 24,
+          "draft_accepted": 4,
+          "text": "İstanbul’un Balat semti, tarihi pek çok kültür ve medeniyetle örülü bu kadim şehrin tabanda geniş bir geçmişe sahiptir. Balat, özellikle Osmanlı döneminden itibaren hem mahalle kültürünün hem de farklı toplulukların yaşam alanı olarak öne çıkmıştır. Bölge, tarih boyunca Rumlar, Ermeniler ve Yahudiler gibi çeşitli toplulukların yerleşim yeri olmuş, bu da semtin hem sosyal hem de kültürel dokusunu zenginleştirmiştir.\n\nBalat’ın tarihi, Osmanlı’nın İstanbul’u yönetmesi ve kentin gelişimiyle paralellik gösterir. Burada çeşitli dönemlerde farklı işlevler yüklenmiş, esnaf ve zanaatkarların yoğun olarak bulunduğu bir yerleşim alanı hâline gelmiştir. Zaman içinde semt, hem ticaret hem de yaşam alanı olarak önemli bir konuma sahip olmuştur.\n\nGünümüzde ise Balat, tarihi dokusunun ve kültürel mirasının korunmasıyla birlikte, İstanbul’un özgün ve canlı yerleşim alanlarından biri olarak dikkat çekmektedir. Semt, Osmanlı tarz"
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 0.0004293340025469661,
+          "gen_tokens": 145,
+          "decode_s": 7.17194908298552,
+          "wall_s": 7.173733949661255,
+          "cached_tokens": 29,
+          "draft_n": 9,
+          "draft_accepted": 1,
+          "text": "Balat semti tarihi, Osmanlı dönemine kadar uzanır ve İstanbul'un Levantenlere ayrılmış bir bölge olarak gelişmesiyle şekillenir. 19. yüzyılda ekonomik değişimler ve göç hareketleriyle birlikte semt, farklı etnik ve dini toplulukların buluşma noktası oldu. Özellikle Rum, Ermeni ve Yahudilerin çeşitli dalgalarla buraya yerleşmesi, birçok kültürel etkileşim ve kültürel çeşitlilikle sonuçlandı. Zamanla Balat, şehrin canlı ve tarihi dokularını korurken aynı zamanda zengin bir sosyal hafızayı da içinde barındırır."
+        }
+      ]
+    },
+    "train": {
+      "decode_tps": 35.809144101912054,
+      "gen_tokens": 46,
+      "acceptance": 0.6320754716981132,
+      "runs": [
+        {
+          "prompt_tokens": 42,
+          "prefill_s": 0.27681166701950133,
+          "gen_tokens": 46,
+          "decode_s": 1.2523209169739857,
+          "wall_s": 1.5301871299743652,
+          "cached_tokens": 0,
+          "draft_n": 44,
+          "draft_accepted": 30,
+          "text": "Average speed = total distance / total time.\nTotal distance = 120 km\nTotal time = 1.5 hours\nAverage speed = 120 km / 1.5 h = 80 km/h."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 9.279197547584772e-05,
+          "gen_tokens": 57,
+          "decode_s": 1.63387033296749,
+          "wall_s": 1.6349968910217285,
+          "cached_tokens": 42,
+          "draft_n": 62,
+          "draft_accepted": 37,
+          "text": "Average speed = total distance ÷ total time.\n\nGiven:\n- Distance = 120 km\n- Time = 1.5 hours\n\nCalculation:\n- 120 ÷ 1.5 = 80\n\nSo the average speed is 80 km/h."
+        }
+      ]
+    },
+    "json": {
+      "decode_tps": 30.013215033608624,
+      "gen_tokens": 147,
+      "acceptance": 0.4714285714285714,
+      "runs": [
+        {
+          "prompt_tokens": 35,
+          "prefill_s": 0.26200462505221367,
+          "gen_tokens": 147,
+          "decode_s": 5.473435458960012,
+          "wall_s": 5.736500978469849,
+          "cached_tokens": 0,
+          "draft_n": 188,
+          "draft_accepted": 81,
+          "text": "I can help with that. Here's a fictional employee profile:\n\n```json\n{\n  \"name\": \"Jordan Lee\",\n  \"age\": 34,\n  \"skills\": [\"project management\", \"data analysis\", \"customer support\"],\n  \"address\": \"123 Example Street, Fictional City, 00000\"\n}\n```\n\nNote: The address and details above are entirely made up. I'd suggest avoiding copying any real person's personal data into such objects—use clearly fictional or placeholder values instead. If you want, I can add more fields like a fictional job title or department."
+        },
+        {
+          "prompt_tokens": 0,
+          "prefill_s": 9.541702456772327e-05,
+          "gen_tokens": 74,
+          "decode_s": 2.230969207943417,
+          "wall_s": 2.232074022293091,
+          "cached_tokens": 35,
+          "draft_n": 92,
+          "draft_accepted": 51,
+          "text": "{\n  \"name\": \"Alex Rivera\",\n  \"age\": 34,\n  \"skills\": [\"Project Management\", \"Python\", \"Public Speaking\", \"Data Analysis\"],\n  \"address\": \"123 Fictional Lane, Springfield, ST 12345\"\n}"
+        }
+      ]
+    }
+  },
+  "started": "2026-11-25 22:21:41",
+  "decode_mean_tps": 30.145407389865433
+}

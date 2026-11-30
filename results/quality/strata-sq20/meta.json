@@ -1,0 +1,18 @@
+{
+ "label": "strata-sq20",
+ "engine": "OpenAIChat",
+ "host": "http://127.0.0.1:8080",
+ "model": "inkling-2-mini-sq-20",
+ "effort": null,
+ "health": {
+  "status": "ok",
+  "max_context": 32768,
+  "model": "inkling-2-mini-sq-20",
+  "images": false,
+  "api_key": false,
+  "image_generation": false,
+  "loaded": true,
+  "service": "strata"
+ },
+ "started": "2026-11-26 02:11:25"
+}

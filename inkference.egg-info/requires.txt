@@ -1,0 +1,6 @@
+mlx==0.32.4
+tokenizers==0.23.3
+numpy>=2
+
+[test]
+pytest>=8

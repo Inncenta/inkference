@@ -1,0 +1,12 @@
+Metadata-Version: 2.4
+Name: inkference
+Version: 0.1.0
+Summary: Inkling 2 Mini on Apple Silicon: MLX reference, fast Metal engine, and the `inkference` OpenAI-compatible server
+Requires-Python: ==3.12.*
+License-File: NOTICE
+Requires-Dist: mlx==0.32.4
+Requires-Dist: tokenizers==0.23.3
+Requires-Dist: numpy>=2
+Provides-Extra: test
+Requires-Dist: pytest>=8; extra == "test"
+Dynamic: license-file

@@ -1,0 +1,2 @@
+[console_scripts]
+inkference = inkference_serve.cli:main
